@@ -23,6 +23,7 @@ section .bss
     input_buffer resb 20
     inputsRead resd 1
     direction resb 1
+    canvas resb 256
 
 section .text
     global main
@@ -46,7 +47,7 @@ section .text
         add rsp, 40
         ret
     
-    ; procedure - fetches console handle and saves to .bss var
+    ; procedure - fetches console handle and saves to .bss var, makes the board
     initialise:
         sub rsp, 40
 
@@ -118,6 +119,7 @@ section .text
         add rsp, 40
         ret
 
+    ; procedure - converts keyboard input into a direction value or keyboard input string
     convert_input:
         mov rax, input_buffer
         ; finds the data at the memory location of the start of input_buffer, which refers to index 0 of it in this case (add to this the scaled index you need)
@@ -154,3 +156,26 @@ section .text
         return_neither:
             mov rax, zero
             ret
+    
+    draw_board:
+        lea rbx, [canvas]
+        mov r9, 1
+        jmp loop
+        loop:
+            ; check what it is
+            cmp [rbx + r9], 0
+            jz empty
+            cmp [rbx + r9], 1
+            jz snake
+            cmp [rbx + r9], 2
+            jz apple
+        
+        empty:
+            
+            jmp loop
+
+        snake:
+            jmp loop
+
+        apple:
+            jmp loop
