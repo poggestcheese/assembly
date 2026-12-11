@@ -12,9 +12,9 @@ section .data
 section .bss
     charsWritten resd 1
     ; reserves 1 dword, 4 bytes
-    output resq 1
-    input resq 1
-    inputs resb 4
+    output_handle resq 1
+    input_handle resq 1
+    input_buffer resb 4
 
 section .text
     global main
@@ -27,7 +27,7 @@ section .text
 
         game_loop:
             call input
-            mov rcx, [inputs]
+            mov rcx, [input_buffer]
             call print
             jmp game_loop
         ret
@@ -38,13 +38,13 @@ section .text
 
         mov ecx, -10
         call GetStdHandle
-        mov [input], rax
+        mov [input_handle], rax
 
         mov ecx, -11
         call GetStdHandle
-        mov [output], rax
+        mov [output_handle], rax
 
-        mov rcx, [input]
+        mov rcx, [input_handle]
         mov rdx, 0x0001
         ; sets this to ENABLE_PROCESSED_INPUT mode
         call SetConsoleMode
@@ -61,7 +61,7 @@ section .text
 
         mov r8d, eax
         lea r9, [charsWritten]
-        mov rcx, [output]
+        mov rcx, [output_handle]
         mov qword [rsp+32], 0
         ; store a new quadword at 32 offset on call stack of 0 (null)
 
@@ -92,8 +92,8 @@ section .text
     input:
         sub rsp, 40
 
-        mov rcx, [input]
-        lea rdx, [inputs]
+        mov rcx, [input_handle]
+        lea rdx, [input_buffer]
         mov r8, 1
         lea r9, [chars]
         mov qword [rsp+32], 0
