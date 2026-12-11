@@ -27,7 +27,7 @@ section .text
 
         game_loop:
             call input
-            mov rcx, [input_buffer]
+            lea rcx, [input_buffer]
             call print
             jmp game_loop
         ret
@@ -95,10 +95,11 @@ section .text
         mov rcx, [input_handle]
         lea rdx, [input_buffer]
         mov r8, 1
-        lea r9, [chars]
+        lea r9, [charsWritten]
         mov qword [rsp+32], 0
 
         call ReadConsoleA
+        mov byte [input_buffer+1], 0
 
         add rsp, 40
         ret
