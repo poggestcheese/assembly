@@ -13,10 +13,11 @@ section .data
     left db "[KEY LEFT]", 0
     right db "[KEY RIGHT]", 0
     zero db 0
-    snake_block db "█"
-    dot db "."
-    apple_block db "@"
-    new_line_char db 13, 10
+    snake_block db "█", 0
+    dot db ".", 0
+    apple_block db "@", 0
+    new_line_char db 13, 10, 0
+    debug db "Debug", 0
 
 section .bss
     charsWritten resd 1
@@ -34,9 +35,6 @@ section .text
     main:
         sub rsp, 40
         call initialise
-
-        lea rcx, [title]
-        call print
 
         game_loop:
             call input
@@ -67,6 +65,11 @@ section .text
         ; sets this to ENABLE_PROCESSED_INPUT mode
         call SetConsoleMode
 
+        lea rcx, [title]
+        call print
+
+        call draw_board
+
         add rsp, 40
         ret
 
@@ -94,13 +97,13 @@ section .text
         mov eax, 0
         jmp check_char
 
-        end:
+        search_end:
             ret
 
         check_char:
             ; while loop
             cmp byte [rcx], 0
-            jz end
+            jz search_end
             inc eax
 
             inc rcx
@@ -177,21 +180,26 @@ section .text
         ; r12 = the thing being incremented
         jmp loop
         loop:
+            cmp r12, 256
+            jz draw_end
+
             mov rcx, r12
             mov rdx, 16
             call mod
             cmp rax, 0
             jz new_line
 
-            cmp [rbx + r12], 0
+            cmp byte [rbx + r12], 0
             jz empty
-            cmp [rbx + r12], 1
+            cmp byte [rbx + r12], 1
             jz snake
-            cmp [rbx + r12], 2
+            cmp byte [rbx + r12], 2
             jz apple
         
         new_line:
             lea rcx, new_line_char
+            call print
+            lea rcx, debug
             call print
             inc r12
             jmp loop
@@ -209,7 +217,10 @@ section .text
             jmp loop
 
         apple:
-            lea rcx apple_block
+            lea rcx, apple_block
             call print
             inc r12
             jmp loop
+        
+        draw_end:
+            ret
