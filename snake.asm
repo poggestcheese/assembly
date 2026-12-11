@@ -7,11 +7,11 @@ extern ReadConsoleInputA
 extern SetConsoleMode
 
 section .data
-    title db "Welcome to Snake.", 13, 10
-    up db "[KEY UP]"
-    down db "[KEY DOWN]"
-    left db "[KEY LEFT]"
-    right db "[KEY RIGHT]"
+    title db "Welcome to Snake.", 13, 10, 0
+    up db "[KEY UP]", 0
+    down db "[KEY DOWN]", 0
+    left db "[KEY LEFT]", 0
+    right db "[KEY RIGHT]", 0
     zero db 0
 
 section .bss
@@ -102,12 +102,11 @@ section .text
     ; procedure - takes keyboard input from user
     input:
         sub rsp, 40
-        mov [input_buffer], 0
 
         mov rcx, [input_handle]
         lea rdx, [input_buffer]
         mov r8, 1
-        lea r9, [charsWritten]
+        lea r9, [inputsRead]
         mov qword [rsp+32], 0
 
         call ReadConsoleInputA
@@ -133,6 +132,9 @@ section .text
         cmp word [rax + 10], 0x28
         jz return_down
         jmp return_neither
+        return_down:
+            mov rax, down
+            ret
         return_left:
             mov rax, left
             ret
@@ -141,9 +143,6 @@ section .text
             ret
         return_right:
             mov rax, right
-            ret
-        return_down:
-            mov rax, down
             ret
         return_neither:
             mov rax, zero
