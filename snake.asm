@@ -15,7 +15,8 @@ section .data
     zero db 0
     snake_block db "█"
     dot db "."
-    apple db ""
+    apple_block db "@"
+    new_line_char db 13, 10
 
 section .bss
     charsWritten resd 1
@@ -163,40 +164,52 @@ section .text
     ; rcx = dividend
     ; rdx = divisor
     mod:
-        mov rbx, rdx
+        mov r11, rdx
         mov rax, rcx
         xor rdx, rdx
-        div rbx
+        div r11
         mov rax, rdx
         ret
     
     draw_board:
         lea rbx, [canvas]
-        mov r9, 0
-        ; r9 = the thing being incremented
+        mov r12, 0
+        ; r12 = the thing being incremented
         jmp loop
         loop:
-            mov rcx, r9
-            mov rdx, 8
+            mov rcx, r12
+            mov rdx, 16
             call mod
-            cmp rdx, 0
+            cmp rax, 0
             jz new_line
 
-            cmp [rbx + r9], 0
+            cmp [rbx + r12], 0
             jz empty
-            cmp [rbx + r9], 1
+            cmp [rbx + r12], 1
             jz snake
-            cmp [rbx + r9], 2
+            cmp [rbx + r12], 2
             jz apple
         
         new_line:
+            lea rcx, new_line_char
+            call print
+            inc r12
             jmp loop
 
         empty:
+            lea rcx, dot
+            call print
+            inc r12
             jmp loop
 
         snake:
+            lea rcx, snake_block
+            call print
+            inc r12
             jmp loop
 
         apple:
+            lea rcx apple_block
+            call print
+            inc r12
             jmp loop
