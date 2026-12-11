@@ -16,7 +16,6 @@ section .bss
     ; reserves 1 dword, 4 bytes
     output resq 1
     input resq 1
-    input_settings
 
 section .text
     global main
@@ -41,11 +40,8 @@ section .text
         call GetStdHandle
         mov [output], rax
 
-        mov rcx, rax
-        lea rdx, [input_settings]
-        call GetConsoleMode
-
-        
+        mov rcx, [input]
+        mov
 
         add rsp, 40
         ret
