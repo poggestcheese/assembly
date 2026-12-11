@@ -25,6 +25,11 @@ section .text
         lea rcx, [title]
         call print
 
+        game_loop:
+            call input
+            mov rcx, [inputs]
+            call print
+            jmp game_loop
         ret
     
     ; procedure - fetches console handle and saves to .bss var
@@ -83,5 +88,17 @@ section .text
             inc rcx
             jmp check_char
     
+    ; procedure - takes keyboard input from user
     input:
+        sub rsp, 40
+
         mov rcx, [input]
+        lea rdx, [inputs]
+        mov r8, 1
+        lea r9, [chars]
+        mov qword [rsp+32], 0
+
+        call ReadConsoleA
+
+        add rsp, 40
+        ret
