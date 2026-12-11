@@ -3,7 +3,7 @@ extern GetStdHandle
 extern WriteConsoleA
 
 section .data
-    message db "Hello World", 13, 10
+    message db "Yash has no life", 13, 10
     ; 13 bytes + saves to memory
     len equ $ - message
 
