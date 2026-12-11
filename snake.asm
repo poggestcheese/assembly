@@ -10,7 +10,6 @@ section .data
     title_len equ $ - title
 
 section .bss
-    len resd 1
     charsWritten resd 1
     ; reserves 1 dword, 4 bytes
     console resq 1
@@ -38,15 +37,15 @@ section .text
         ret
 
     print:
+        ; procedure
         ; rcx = memory address of the message
         sub rsp, 40
-
-        ;insert function later to find len and chars of rcx
-        
         mov rdx, rcx
-        mov rcx, [console]
-        lea r8d, len
+        call find_len
+
+        mov r8d, eax
         lea r9, [charsWritten]
+        mov rcx, [console]
         mov qword [rsp+32], 0
         ; store a new quadword at 32 offset on call stack of 0 (null)
 
@@ -55,10 +54,20 @@ section .text
         ret
     
     find_len:
+        ; function
         ; rcx = memory address of the start of the string
-        sub rsp, 40
+        ; returns length value in eax
+        mov eax, 0
+        jmp check_char
 
-        
+        end:
+            ret
 
-        add rsp, 40
-        ret
+        check_char:
+            ; while loop
+            cmp byte [rcx], 0
+            jz end
+            inc eax
+
+            inc rcx
+            jmp check_char
