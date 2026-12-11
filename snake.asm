@@ -7,18 +7,19 @@ extern ReadConsoleInputA
 extern SetConsoleMode
 
 section .data
-    title db "Welcome to Snake", 13, 10
+    title db "Welcome to Snake.", 13, 10
     up db "[KEY UP]"
     down db "[KEY DOWN]"
     left db "[KEY LEFT]"
     right db "[KEY RIGHT]"
+    zero db 0
 
 section .bss
     charsWritten resd 1
     ; reserves 1 dword, 4 bytes
     output_handle resq 1
     input_handle resq 1
-    input_buffer resb 4
+    input_buffer resb 20
     inputsRead resd 1
 
 section .text
@@ -33,6 +34,8 @@ section .text
 
         game_loop:
             call input
+            cmp byte [rax], 0
+            jz game_loop
             mov rcx, rax
             call print
             jmp game_loop
@@ -99,6 +102,7 @@ section .text
     ; procedure - takes keyboard input from user
     input:
         sub rsp, 40
+        mov [input_buffer], 0
 
         mov rcx, [input_handle]
         lea rdx, [input_buffer]
@@ -107,41 +111,40 @@ section .text
         mov qword [rsp+32], 0
 
         call ReadConsoleInputA
-        mov byte [input_buffer+1], 0
-
         call convert_input
 
         add rsp, 40
         ret
 
     convert_input:
-        mov rbx, input_buffer
+        mov rax, input_buffer
         ; finds the data at the memory location of the start of input_buffer, which refers to index 0 of it in this case (add to this the scaled index you need)
+
+        cmp word [rax], 1
+        jnz return_neither
+        cmp dword [rax + 4], 1
+        jnz return_neither
+        cmp word [rax + 10], 0x25
+        jz return_left
+        cmp word [rax + 10], 0x26
+        jz return_up
+        cmp word [rax + 10], 0x27
+        jz return_right
+        cmp word [rax + 10], 0x28
+        jz return_down
+        jmp return_neither
+        return_left:
+            mov rax, left
+            ret
         return_up:
             mov rax, up
+            ret
+        return_right:
+            mov rax, right
             ret
         return_down:
             mov rax, down
             ret
-        return_left:
-            mov rax, left
-            ret
-        return_right:
-            mov rax, up
-            ret
         return_neither:
-            mov rax, 0
+            mov rax, zero
             ret
-        cmp word [rbx], 1
-        jnz return_neither
-        cmp word [rbx + 4], 1
-        jnz return_neither
-        cmp word [rbx + 10], 0x25
-        jnz return_left
-        cmp word [rbx + 10], 0x26
-        jnz return_up
-        cmp word [rbx + 10], 0x27
-        jnz return_right
-        cmp word [rbx + 10], 0x28
-        jnz return_down
-        jmp return_neither
