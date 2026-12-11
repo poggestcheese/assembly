@@ -8,10 +8,10 @@ extern SetConsoleMode
 
 section .data
     title db "Welcome to Snake", 13, 10
-    up db "[UP ARROW]"
-    down db "[DOWN ARROW]"
-    left db "[LEFT ARROW]"
-    right db "[RIGHT ARROW]"
+    up db "[KEY UP]"
+    down db "[KEY DOWN]"
+    left db "[KEY LEFT]"
+    right db "[KEY RIGHT]"
 
 section .bss
     charsWritten resd 1
@@ -33,7 +33,8 @@ section .text
 
         game_loop:
             call input
-            
+            mov rcx, rax
+            call print
             jmp game_loop
         
         add rsp, 40
@@ -108,8 +109,39 @@ section .text
         call ReadConsoleInputA
         mov byte [input_buffer+1], 0
 
+        call convert_input
+
         add rsp, 40
         ret
 
     convert_input:
-        
+        mov rbx, input_buffer
+        ; finds the data at the memory location of the start of input_buffer, which refers to index 0 of it in this case (add to this the scaled index you need)
+        return_up:
+            mov rax, up
+            ret
+        return_down:
+            mov rax, down
+            ret
+        return_left:
+            mov rax, left
+            ret
+        return_right:
+            mov rax, up
+            ret
+        return_neither:
+            mov rax, 0
+            ret
+        cmp word [rbx], 1
+        jnz return_neither
+        cmp word [rbx + 4], 1
+        jnz return_neither
+        cmp word [rbx + 10], 0x25
+        jnz return_left
+        cmp word [rbx + 10], 0x26
+        jnz return_up
+        cmp word [rbx + 10], 0x27
+        jnz return_right
+        cmp word [rbx + 10], 0x28
+        jnz return_down
+        jmp return_neither
