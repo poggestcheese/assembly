@@ -17,7 +17,6 @@ section .data
     dot db ".", 0
     apple_block db "@", 0
     new_line_char db 13, 10, 0
-    debug db "Debug", 0
 
 section .bss
     charsWritten resd 1
@@ -198,8 +197,6 @@ section .text
         
         new_line:
             lea rcx, new_line_char
-            call print
-            lea rcx, debug
             call print
             inc r12
             jmp loop
