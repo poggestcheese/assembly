@@ -13,6 +13,7 @@ section .data
     left db "[KEY LEFT]", 0
     right db "[KEY RIGHT]", 0
     zero db 0
+    snake_block db "█", 0
 
 section .bss
     charsWritten resd 1
@@ -21,6 +22,7 @@ section .bss
     input_handle resq 1
     input_buffer resb 20
     inputsRead resd 1
+    direction resb 1
 
 section .text
     global main
@@ -36,6 +38,7 @@ section .text
             call input
             cmp byte [rax], 0
             jz game_loop
+
             mov rcx, rax
             call print
             jmp game_loop
@@ -134,15 +137,19 @@ section .text
         jmp return_neither
         return_down:
             mov rax, down
+            mov direction, 4
             ret
         return_left:
             mov rax, left
+            mov direction, 1
             ret
         return_up:
             mov rax, up
+            mov direction, 2
             ret
         return_right:
             mov rax, right
+            mov direction, 3
             ret
         return_neither:
             mov rax, zero
