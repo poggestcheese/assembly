@@ -27,6 +27,7 @@ section .bss
     inputsRead resd 1
     direction resb 1
     canvas resb 256
+    snake_pointers resb 256
 
 section .text
     global main
@@ -67,6 +68,8 @@ section .text
         lea rcx, [title]
         call print
 
+        lea rax [canvas + 120]
+        mov byte snake_pointers, rax
         call draw_board
 
         add rsp, 40
@@ -177,6 +180,7 @@ section .text
         lea rbx, [canvas]
         mov r12, 0
         ; r12 = the thing being incremented
+        ; loop through the canvas, check if the canvas index is in the snakepointers array
         jmp loop
         loop:
             cmp r12, 256
@@ -221,3 +225,9 @@ section .text
         
         draw_end:
             ret
+    
+    add_apple:
+        ; add to random place
+    
+    check_array_for_element:
+        ; yeah

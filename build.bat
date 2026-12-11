@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 
 nasm -f win64 snake.asm -o snake.obj
 gcc snake.obj -o snake.exe
