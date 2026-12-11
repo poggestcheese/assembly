@@ -8,14 +8,13 @@ extern SetConsoleMode
 
 section .data
     title db "Welcome to Snake", 13, 10
-    ; 13 bytes + saves to memory
-    title_len equ $ - title
 
 section .bss
     charsWritten resd 1
     ; reserves 1 dword, 4 bytes
     output resq 1
     input resq 1
+    inputs resb 4
 
 section .text
     global main
@@ -41,7 +40,9 @@ section .text
         mov [output], rax
 
         mov rcx, [input]
-        mov
+        mov rdx, 0x0001
+        ; sets this to ENABLE_PROCESSED_INPUT mode
+        call SetConsoleMode
 
         add rsp, 40
         ret
