@@ -13,7 +13,9 @@ section .data
     left db "[KEY LEFT]", 0
     right db "[KEY RIGHT]", 0
     zero db 0
-    snake_block db "█", 0
+    snake_block db "█"
+    dot db "."
+    apple db ""
 
 section .bss
     charsWritten resd 1
@@ -139,30 +141,47 @@ section .text
         jmp return_neither
         return_down:
             mov rax, down
-            mov direction, 4
+            mov byte [direction], 4
             ret
         return_left:
             mov rax, left
-            mov direction, 1
+            mov byte [direction], 1
             ret
         return_up:
             mov rax, up
-            mov direction, 2
+            mov byte [direction], 2
             ret
         return_right:
             mov rax, right
-            mov direction, 3
+            mov byte [direction], 3
             ret
         return_neither:
             mov rax, zero
             ret
     
+    ; function - finds modulus of two numbers
+    ; rcx = dividend
+    ; rdx = divisor
+    mod:
+        mov rbx, rdx
+        mov rax, rcx
+        xor rdx, rdx
+        div rbx
+        mov rax, rdx
+        ret
+    
     draw_board:
         lea rbx, [canvas]
-        mov r9, 1
+        mov r9, 0
+        ; r9 = the thing being incremented
         jmp loop
         loop:
-            ; check what it is
+            mov rcx, r9
+            mov rdx, 8
+            call mod
+            cmp rdx, 0
+            jz new_line
+
             cmp [rbx + r9], 0
             jz empty
             cmp [rbx + r9], 1
@@ -170,8 +189,10 @@ section .text
             cmp [rbx + r9], 2
             jz apple
         
+        new_line:
+            jmp loop
+
         empty:
-            
             jmp loop
 
         snake:
