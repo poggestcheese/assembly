@@ -1,36 +1,64 @@
+; function parameter order = rcx, rdx, r8, r9, stack (rsp + 32, +40)
+
 default rel
 extern GetStdHandle
 extern WriteConsoleA
 
 section .data
-    message db "Yash has no life", 13, 10
+    title db "Welcome to Snake", 13, 10
     ; 13 bytes + saves to memory
-    len equ $ - message
+    title_len equ $ - title
 
 section .bss
-    chars resd 1
-    ; reserves a dword, 4 bytes
+    len resd 1
+    charsWritten resd 1
+    ; reserves 1 dword, 4 bytes
+    console resq 1
 
 section .text
     global main
 
     main:
         sub rsp, 40
-        ; edits call stack based on size of program in bytes
+
+        call initialise
+
+        lea rcx, [title]
+        call print
+
+        add rsp, 40
+        ret
+    
+    initialise:
+        sub rsp, 40
         mov ecx, -11
         call GetStdHandle
-        ; remember: returns are sent to rax register
+        mov [console], rax
+        add rsp, 40
+        ret
 
-        mov rcx, rax
-        ; remember: square brackets is memory, no square brackets are referring to registers
-        lea rdx, [message]
-        mov r8d, len
-        ; use mov because you want to put that specific value into r8 register
-        lea r9, [chars]
+    print:
+        ; rcx = memory address of the message
+        sub rsp, 40
+
+        ;insert function later to find len and chars of rcx
+        
+        mov rdx, rcx
+        mov rcx, [console]
+        lea r8d, len
+        lea r9, [charsWritten]
         mov qword [rsp+32], 0
-        ; write 8 bytes of zeros at rsp memory address
+        ; store a new quadword at 32 offset on call stack of 0 (null)
 
         call WriteConsoleA
+        add rsp, 40
+        ret
+    
+    find_len:
+        ; rcx = memory address of the start of the string
+        sub rsp, 40
+
+        
 
         add rsp, 40
         ret
