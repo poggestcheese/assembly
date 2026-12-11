@@ -3,11 +3,15 @@
 default rel
 extern GetStdHandle
 extern WriteConsoleA
-extern ReadConsoleA
+extern ReadConsoleInputA
 extern SetConsoleMode
 
 section .data
     title db "Welcome to Snake", 13, 10
+    up db "[UP ARROW]"
+    down db "[DOWN ARROW]"
+    left db "[LEFT ARROW]"
+    right db "[RIGHT ARROW]"
 
 section .bss
     charsWritten resd 1
@@ -15,11 +19,13 @@ section .bss
     output_handle resq 1
     input_handle resq 1
     input_buffer resb 4
+    inputsRead resd 1
 
 section .text
     global main
 
     main:
+        sub rsp, 40
         call initialise
 
         lea rcx, [title]
@@ -27,9 +33,10 @@ section .text
 
         game_loop:
             call input
-            lea rcx, [input_buffer]
-            call print
+            
             jmp game_loop
+        
+        add rsp, 40
         ret
     
     ; procedure - fetches console handle and saves to .bss var
@@ -98,8 +105,11 @@ section .text
         lea r9, [charsWritten]
         mov qword [rsp+32], 0
 
-        call ReadConsoleA
+        call ReadConsoleInputA
         mov byte [input_buffer+1], 0
 
         add rsp, 40
         ret
+
+    convert_input:
+        
