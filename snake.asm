@@ -3,6 +3,8 @@
 default rel
 extern GetStdHandle
 extern WriteConsoleA
+extern ReadConsoleA
+extern SetConsoleMode
 
 section .data
     title db "Welcome to Snake", 13, 10
@@ -12,40 +14,52 @@ section .data
 section .bss
     charsWritten resd 1
     ; reserves 1 dword, 4 bytes
-    console resq 1
+    output resq 1
+    input resq 1
+    input_settings
 
 section .text
     global main
 
     main:
-        sub rsp, 40
-
         call initialise
 
         lea rcx, [title]
         call print
 
-        add rsp, 40
         ret
     
+    ; procedure - fetches console handle and saves to .bss var
     initialise:
         sub rsp, 40
+
+        mov ecx, -10
+        call GetStdHandle
+        mov [input], rax
+
         mov ecx, -11
         call GetStdHandle
-        mov [console], rax
+        mov [output], rax
+
+        mov rcx, rax
+        lea rdx, [input_settings]
+        call GetConsoleMode
+
+        
+
         add rsp, 40
         ret
 
+    ; procedure - prints a message to console
+    ; rcx = memory address of the message
     print:
-        ; procedure
-        ; rcx = memory address of the message
         sub rsp, 40
         mov rdx, rcx
         call find_len
 
         mov r8d, eax
         lea r9, [charsWritten]
-        mov rcx, [console]
+        mov rcx, [output]
         mov qword [rsp+32], 0
         ; store a new quadword at 32 offset on call stack of 0 (null)
 
@@ -53,10 +67,10 @@ section .text
         add rsp, 40
         ret
     
+    ; function - finds length of a string
+    ; rcx = memory address of the start of the string
+    ; returns length value in eax
     find_len:
-        ; function
-        ; rcx = memory address of the start of the string
-        ; returns length value in eax
         mov eax, 0
         jmp check_char
 
@@ -71,3 +85,6 @@ section .text
 
             inc rcx
             jmp check_char
+    
+    input:
+        mov rcx, [input]
