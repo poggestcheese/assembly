@@ -208,7 +208,9 @@ section .text
     draw_board:
         lea rbx, [canvas]
         mov r12, 0
+        mov r13, 0
         ; r12 = the thing being incremented
+        ; r9 = newline increment
         ; loop through the canvas, check if the canvas index is in the snakepointers array
         ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2
         jmp loop
@@ -231,8 +233,15 @@ section .text
             jz apple
         
         new_line:
-            move_console_cursor
+            mov rax, [y_mid]
+            shl rax, 16
+            mov rcx, [x_mid]
+            add rcx, r13
+            add rax, rcx
+            mov rcx, rax
+            call move_console_cursor
             inc r12
+            inc r13
             jmp loop
 
         empty:
@@ -318,9 +327,9 @@ section .text
         neg rcx
         mov rdx, 2
         call divide
+        mov [y_mid], rax
         shl rax, 16
         mov r13, rax
-        mov [y-mid], rax
         ; r13 now stores the first part of the coord, with trailing zeros
 
         mov rcx, r14
@@ -329,7 +338,7 @@ section .text
         mov rdx, 2
         call divide
 
-        mov [x-mid], rax
+        mov [x_mid], rax
         add r13, rax
 
         mov rax, r13
