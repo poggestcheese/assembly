@@ -244,13 +244,11 @@ section .text
         call GetConsoleScreenBufferInfo
 
         ; find x_size
-        mov ax, [stdout_info + 16]
-        sub ax, [stdout_info + 12]
+        mov ax, [stdout_info]
         mov word [y_size], ax
 
         ; find y_size
-        mov ax, [stdout_info + 10]
-        sub ax, [stdout_info + 14]
+        mov ax, [stdout_info + 2]
         mov word [x_size], ax
 
         mul [y_size]
