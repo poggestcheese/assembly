@@ -10,7 +10,7 @@ extern FillConsoleOutputCharacterA
 extern SetConsoleCursorPosition
 
 section .data
-    title db "Welcome to Snake.", 13, 10, 0
+    title db "Welcome to Snake. hofsajhisaufhahsfoisahfihafoishoi", 13, 10, 0
     up db "[KEY UP]", 0
     down db "[KEY DOWN]", 0
     left db "[KEY LEFT]", 0
@@ -32,8 +32,8 @@ section .bss
     canvas resb 256
     snake_pointers resb 256
     stdout_info resb 22
-    x_size resw 1
-    y_size resw 1
+    x_size resq 1
+    y_size resq 1
     coord resd 1
 
 section .text
@@ -73,10 +73,16 @@ section .text
         ; sets this to ENABLE_PROCESSED_INPUT mode
         call SetConsoleMode
         call clear_console
+
+        lea rcx, [title]
+        call find_len
+
+        mov ecx, eax
+        mov ecx, ecx
+        mov rdx, 1
         call find_console_midpoint
 
         mov rcx, rax
-
         call move_console_cursor
 
         lea rcx, [title]
@@ -178,6 +184,7 @@ section .text
     ; function - finds modulus of two numbers
     ; rcx = dividend
     ; rdx = divisor
+    ; returns the remainder in rax
     mod:
         mov r11, rdx
         mov rax, rcx
@@ -189,6 +196,7 @@ section .text
     ; function - finds quotient of two numbers during division
     ; rcx = dividend
     ; rdx = divisor
+    ; returns the quotient in rax
     divide:
         mov r11, rdx
         mov rax, rcx
@@ -263,13 +271,15 @@ section .text
         mov ax, [stdout_info + 0x0E]
         sub ax, [stdout_info + 0x0A]
         inc ax
-        mov word [x_size], ax
+        movzx rax, ax
+        mov qword [x_size], rax
 
         ; find y_size
         mov ax, [stdout_info + 0x10]
         sub ax, [stdout_info + 0x0C]
         inc ax
-        mov word [y_size], ax
+        movzx rax, ax
+        mov qword [y_size], rax
 
         mul [x_size]
 
@@ -285,7 +295,7 @@ section .text
         add rsp, 40
         ret
 
-    ; function - moves the cursor to a specific place
+    ; procedure - moves the cursor to a specific place
     ; rcx = the coordinates as a COORD
     move_console_cursor:
         sub rsp, 40
@@ -298,6 +308,7 @@ section .text
     ; function - finds where the cursor of the console should be placed so that something is printed centrally
     ; rcx = the x-length of the intended print
     ; rdx = the y-length of the intended print
+    ; returns the midpoint (taking into account object dimensions) as a COORD in rax
     find_console_midpoint:
         sub rsp, 40
         mov r14, rcx
@@ -305,7 +316,7 @@ section .text
 
         call clear_console
 
-        mov rcx, r14
+        mov rcx, r15
         sub rcx, [y_size]
         neg rcx
         mov rdx, 2
@@ -314,7 +325,7 @@ section .text
         mov r13, rax
         ; r13 now stores the first part of the coord, with trailing zeros
 
-        mov rcx, r15
+        mov rcx, r14
         sub rcx, [x_size]
         neg rcx
         mov rdx, 2
