@@ -32,7 +32,6 @@ section .bss
     inputsRead resd 1
     direction resb 1
     canvas resb 256
-    snake_pointers resb 256
     stdout_info resb 22
     x_size resq 1
     y_size resq 1
@@ -58,7 +57,7 @@ section .text
         add rsp, 40
         ret
     
-    ; procedure - fetches console handle and saves to .bss var, clears the console, makes the board, disables showing cursor on console
+    ; procedure - fetches console handle and saves to .bss var, clears the console, sets up the board and direction, disables showing cursor on console
     initialise:
         sub rsp, 40
 
@@ -84,11 +83,14 @@ section .text
         call move_console_cursor
 
         mov rcx, [output_handle]
-        mov rdx, [console_cursor_info]
+        lea rdx, [console_cursor_info]
         call SetConsoleCursorInfo
 
         lea rcx, [title]
         call print
+
+        mov [canvas + 136], 1
+        mov [direction], 3
 
         call draw_board
 
@@ -148,6 +150,7 @@ section .text
         ret
 
     ; procedure - converts keyboard input into a direction value or keyboard input string
+    ; left = 1, up = 2, right = 3, down = 4
     convert_input:
         mov rax, input_buffer
         ; finds the data at the memory location of the start of input_buffer, which refers to index 0 of it in this case (add to this the scaled index you need)
