@@ -9,6 +9,7 @@ extern GetConsoleScreenBufferInfo
 extern FillConsoleOutputCharacterA
 extern SetConsoleCursorPosition
 extern SetConsoleCursorInfo
+extern Sleep
 
 section .data
     title db "Snake", 0
@@ -53,9 +54,9 @@ section .text
         game_loop:
             call draw_board
             call input
-            cmp byte [rax], 0
-            jz game_loop
-
+            call move_snake
+            mov rcx, 1000
+            call Sleep
             jmp game_loop
         
         add rsp, 40
@@ -362,6 +363,7 @@ section .text
     add_apple:
         ; add to random place
     
+    ; procedure - moves the snake (to the right only for now)
     move_snake:
         ; find the position of the first element on snake_pointers
         ; then save its old position to a register (probably rcx)
@@ -382,8 +384,9 @@ section .text
         ; current index of snake_pointers (offset)
         mov r10, [snake_pointers_end_pointer]
         ; make sure it never exceeds length of snake_pointers
-        mov rax, [snake_pointers + r9]
-        lea r8, [snake_pointers + r9]
+        lea r11, [snake_pointers]
+        mov rax, [r11 + r9]
+        lea r8, [r11 + r9]
         mov rcx, rax
         inc rax
         mov byte [rax], 1
@@ -396,8 +399,9 @@ section .text
             cmp r9, r10
             jz end
 
-            mov rax, [snake_pointers + r9]
-            lea r8, [snake_pointers + r9]
+            lea r11, [snake_pointers]
+            mov rax, [r11 + r9]
+            lea r8, [r11 + r9]
             mov rdx, rax
             mov qword [r8], rcx
             mov byte [rdx], 0
