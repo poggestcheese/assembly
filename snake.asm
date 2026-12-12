@@ -10,7 +10,7 @@ extern FillConsoleOutputCharacterA
 extern SetConsoleCursorPosition
 
 section .data
-    title db "Welcome to Snake. hofsajhisaufhahsfoisahfihafoishoi", 13, 10, 0
+    title db "Snake", 13, 10, 0
     up db "[KEY UP]", 0
     down db "[KEY DOWN]", 0
     left db "[KEY LEFT]", 0
@@ -35,6 +35,8 @@ section .bss
     x_size resq 1
     y_size resq 1
     coord resd 1
+    y_mid resq 1
+    x_mid resq 1
 
 section .text
     global main
@@ -74,12 +76,8 @@ section .text
         call SetConsoleMode
         call clear_console
 
-        lea rcx, [title]
-        call find_len
-
-        mov ecx, eax
-        mov ecx, ecx
-        mov rdx, 1
+        mov rcx, 16
+        mov rdx, 16
         call find_console_midpoint
 
         mov rcx, rax
@@ -87,6 +85,8 @@ section .text
 
         lea rcx, [title]
         call print
+
+        call draw_board
 
         add rsp, 40
         ret
@@ -204,15 +204,13 @@ section .text
         div r11
         ret
     
+    ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
-        ; first clear the console
-        call clear_console
-
         lea rbx, [canvas]
         mov r12, 0
         ; r12 = the thing being incremented
-        ; loop through the canvas, check if the canvas index is in the snakepointers array D
-        ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2 D
+        ; loop through the canvas, check if the canvas index is in the snakepointers array
+        ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2
         jmp loop
         loop:
             cmp r12, 256
@@ -233,8 +231,7 @@ section .text
             jz apple
         
         new_line:
-            lea rcx, new_line_char
-            call print
+            move_console_cursor
             inc r12
             jmp loop
 
@@ -308,7 +305,7 @@ section .text
     ; function - finds where the cursor of the console should be placed so that something is printed centrally
     ; rcx = the x-length of the intended print
     ; rdx = the y-length of the intended print
-    ; returns the midpoint (taking into account object dimensions) as a COORD in rax
+    ; returns the midpoint (taking into account object dimensions) as a COORD in rax, sets x-mid and y-mid variables
     find_console_midpoint:
         sub rsp, 40
         mov r14, rcx
@@ -323,6 +320,7 @@ section .text
         call divide
         shl rax, 16
         mov r13, rax
+        mov [y-mid], rax
         ; r13 now stores the first part of the coord, with trailing zeros
 
         mov rcx, r14
@@ -331,6 +329,7 @@ section .text
         mov rdx, 2
         call divide
 
+        mov [x-mid], rax
         add r13, rax
 
         mov rax, r13
