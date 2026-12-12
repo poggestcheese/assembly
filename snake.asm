@@ -10,7 +10,7 @@ extern FillConsoleOutputCharacterA
 extern SetConsoleCursorPosition
 
 section .data
-    title db "Snake", 13, 10, 0
+    title db "Snake", 0
     up db "[KEY UP]", 0
     down db "[KEY DOWN]", 0
     left db "[KEY LEFT]", 0
@@ -234,9 +234,10 @@ section .text
         
         new_line:
             mov rax, [y_mid]
+            add rax, 1
+            add rax, r13
             shl rax, 16
             mov rcx, [x_mid]
-            add rcx, r13
             add rax, rcx
             mov rcx, rax
             call move_console_cursor
