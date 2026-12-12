@@ -20,7 +20,6 @@ section .data
     dot db ".", 0
     apple_block db "@", 0
     new_line_char db 13, 10, 0
-    coord db ""
 
 section .bss
     charsWritten resd 1
@@ -35,6 +34,7 @@ section .bss
     stdout_info resb 22
     x_size resw 1
     y_size resw 1
+    x_midpoint resw 1
 
 section .text
     global main
@@ -181,10 +181,35 @@ section .text
         div r11
         mov rax, rdx
         ret
+
+    ; function - finds quotient of two numbers during division
+    ; rcx = dividend
+    ; rdx = divisor
+    divide:
+        mov r11, rdx
+        mov rax, rcx
+        xor rdx, rdx
+        div r11
+        ret
     
     draw_board:
         ; first clear the console
         call clear_console
+        
+        ; calculate the middle point
+        movzx rcx, [x_size]
+        mov rdx, 2
+        call divide
+        shl eax, 16
+        mov [x_midpoint], eax
+
+        movzx rcx, [y_size]
+        mov rdx, 2
+        call divide
+        mov [y_midpoint], ax
+
+        mov ecx, [x_midpoint] + [y_midpoint]
+        call move_console_cursor
 
         lea rbx, [canvas]
         mov r12, 0
@@ -264,13 +289,17 @@ section .text
 
         call FillConsoleOutputCharacterA
 
-        mov rcx, [output_handle]
-        mov rdx, 0
-
-        call SetConsoleCursorPosition
-
         add rsp, 40
         ret
+
+    ; function - moves the cursor to a specific place
+    ; rcx = the coordinates as a COORD
+    move_console_cursor:
+        sub rsp, 40
+        mov rcx, rdx
+        mov rcx, [output_handle]
+
+        call SetConsoleCursorPosition
 
     add_apple:
         ; add to random place
