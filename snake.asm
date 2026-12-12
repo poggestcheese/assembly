@@ -38,9 +38,9 @@ section .bss
     coord resd 1
     y_mid resq 1
     x_mid resq 1
-    snake_pointers resb 256
+    snake_pointers resq 256
     ; this stores the relative memory locations of every node on the canvas that is a snake according to canvas
-    snake_pointers_end_pointer resb 1
+    snake_pointers_end_pointer resq 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
 
 section .text
@@ -93,20 +93,11 @@ section .text
         lea rcx, [title]
         call print
 
-        mov [canvas + 136], 1
         mov [direction], 3
-        mov snake_pointers_end_pointer, 0
+        mov snake_pointers_end_pointer, 8
 
-        mov rcx, [snake_pointers_end_pointer]
-        ; loads the value of the end pointer into rcx
-        lea rdx, snake_pointers
-        ; loads the memory address of the start of snake_pointers
-        add rcx, rdx
-        ; the first empty memory address of snake_pointers is now stored in rcx
-        lea rax, [canvas + 136]
-        ; find the memory address of the canvas we just assigned 1 to
-        mov byte [rcx], rax
-        ; put in the canvas memory address of the snake block
+        mov [canvas + 136], 1
+        mov 
 
         call draw_board
 
@@ -374,3 +365,20 @@ section .text
     
     move_snake:
         ; yeah
+    
+    ; procedure - increases snake length by 1
+    grow_snake:
+        ; somehow i need to find the square on the canvas immediately adjacent to the tail of the snake, change that from 0 to 1 then we can update these
+
+        mov rcx, [snake_pointers_end_pointer]
+        ; loads the value of the end pointer into rcx
+        lea rdx, snake_pointers
+        ; loads the memory address of the start of snake_pointers
+        add rcx, rdx
+        ; the first empty memory address of snake_pointers is now stored in rcx
+        lea rax, [canvas + 136]
+        ; find the memory address of the canvas we just assigned 1 to
+        mov [rcx], rax
+        ; put in the canvas memory address of the snake block to that memory address
+        add qword [snake_pointers_end_pointer], 8
+        ; increment the end pointer
