@@ -271,19 +271,19 @@ section .text
         lea rdx, [stdout_info]
         call GetConsoleScreenBufferInfo
 
-        ; find y_size
+        ; find x_size
         mov ax, [stdout_info + 0x0E]
         sub ax, [stdout_info + 0x0A]
         inc ax
-        mov word [y_size], ax
-
-        ; find x_size
-        mov ax, [stdout_info + 0x10]
-        sub ax, [stdout_info + 0x0B]
-        inc ax
         mov word [x_size], ax
 
-        mul [y_size]
+        ; find y_size
+        mov ax, [stdout_info + 0x10]
+        sub ax, [stdout_info + 0x0C]
+        inc ax
+        mov word [y_size], ax
+
+        mul [x_size]
 
         mov rcx, [output_handle]
         mov rdx, ' '
