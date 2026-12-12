@@ -389,10 +389,23 @@ section .text
         mov byte [rax], 1
         mov byte [rcx], 0
         mov qword [r8], rax
+        add r9, 8
+        jmp move_snake_loop
 
         move_snake_loop:
             cmp r9, r10
             jz end
+
+            mov rax, [snake_pointers + r9]
+            lea r8, [snake_pointers + r9]
+            mov rdx, rax
+            mov qword [r8], rcx
+            mov byte [rdx], 0
+            mov byte [rcx], 1
+            mov rcx, rdx
+
+            add r9, 8
+            jmp move_snake_loop
         
         end:
             ret
