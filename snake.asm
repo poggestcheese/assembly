@@ -48,7 +48,7 @@ section .text
         add rsp, 40
         ret
     
-    ; procedure - fetches console handle and saves to .bss var, makes the board
+    ; procedure - fetches console handle and saves to .bss var, (makes the board tbc)
     initialise:
         sub rsp, 40
 
@@ -67,10 +67,6 @@ section .text
 
         lea rcx, [title]
         call print
-
-        lea rax [canvas + 120]
-        mov byte snake_pointers, rax
-        call draw_board
 
         add rsp, 40
         ret
