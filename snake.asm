@@ -61,7 +61,7 @@ section .text
         add rsp, 40
         ret
     
-    ; procedure - fetches console handle and saves to .bss var, clears the console, sets up the board and direction, disables showing cursor on console
+    ; procedure - fetches console handle and saves to .bss var, clears the console, sets up the board, direction, and snake position, disables showing cursor on console
     initialise:
         sub rsp, 40
 
@@ -93,13 +93,12 @@ section .text
         lea rcx, [title]
         call print
 
-        mov [direction], 3
-        mov snake_pointers_end_pointer, 8
+        mov byte [direction], 3
+        mov qword [snake_pointers_end_pointer], 8
 
-        mov [canvas + 136], 1
-        mov 
-
-        call draw_board
+        mov byte [canvas + 136], 1
+        lea rcx, [canvas + 136]
+        mov qword [snake_pointers], rcx
 
         add rsp, 40
         ret
@@ -364,7 +363,11 @@ section .text
         ; add to random place
     
     move_snake:
-        ; yeah
+        ; find the value of the first element on snake_pointers
+        ; then increment that on snake_pointers
+        ; then update canvas so that the the new incremented memory address is marked as a snake
+        ; change old memory address to be marked as empty space
+        ; repeat for all elements of snake_pointers
     
     ; procedure - increases snake length by 1
     grow_snake:
