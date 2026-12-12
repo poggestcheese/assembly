@@ -10,6 +10,7 @@ extern FillConsoleOutputCharacterA
 extern SetConsoleCursorPosition
 extern SetConsoleCursorInfo
 extern Sleep
+extern GetNumberOfConsoleInputEvents
 
 section .data
     title db "Snake", 0
@@ -30,6 +31,7 @@ section .bss
     output_handle resq 1
     input_handle resq 1
     input_buffer resb 20
+    inputsNum resd 1
     inputsRead resd 1
     direction resb 1
     canvas resb 256
@@ -54,6 +56,8 @@ section .text
         game_loop:
             call draw_board
             call input
+            cmp byte [rax], 0
+            jz game_loop
             call move_snake
             mov rcx, 1000
             call Sleep
@@ -145,14 +149,22 @@ section .text
         sub rsp, 40
 
         mov rcx, [input_handle]
-        lea rdx, [input_buffer]
-        mov r8, 1
-        lea r9, [inputsRead]
-        mov qword [rsp+32], 0
+        mov rdx, inputsNum
+        call GetNumberOfConsoleInputEvents
 
-        call ReadConsoleInputA
-        call convert_input
+        cmp inputsNum, 0
+        jnz continue
 
+        continue:
+            mov rcx, [input_handle]
+            lea rdx, [input_buffer]
+            mov r8, 1
+            lea r9, [inputsRead]
+            mov qword [rsp+32], 0
+
+            call ReadConsoleInputA
+            call convert_input
+            
         add rsp, 40
         ret
 
