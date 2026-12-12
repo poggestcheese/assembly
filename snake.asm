@@ -39,6 +39,7 @@ section .bss
     y_mid resq 1
     x_mid resq 1
     snake_pointers resb 256
+    ; this stores the relative memory locations of every node on the canvas that is a snake according to canvas
     snake_pointers_end_pointer resb 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
 
@@ -94,6 +95,17 @@ section .text
 
         mov [canvas + 136], 1
         mov [direction], 3
+        mov snake_pointers_end_pointer, 0
+
+        mov rcx, [snake_pointers_end_pointer]
+        ; loads the value of the end pointer into rcx
+        lea rdx, snake_pointers
+        ; loads the memory address of the start of snake_pointers
+        add rcx, rdx
+        ; the first empty memory address of snake_pointers is now stored in rcx
+        mov rax, 
+        mov byte [rcx], 
+        ; put in the canvas memory address of the snake block
 
         call draw_board
 
