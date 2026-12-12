@@ -38,6 +38,9 @@ section .bss
     coord resd 1
     y_mid resq 1
     x_mid resq 1
+    snake_pointers resb 256
+    snake_pointers_end_pointer resb 1
+    ; this stores the relative memory location of the end of the snake according to snake_pointers
 
 section .text
     global main
@@ -356,5 +359,5 @@ section .text
     add_apple:
         ; add to random place
     
-    check_array_for_element:
+    move_snake:
         ; yeah
