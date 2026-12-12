@@ -368,6 +368,18 @@ section .text
         ; then update canvas so that the the new incremented memory address is marked as a snake
         ; change old memory address to be marked as empty space
         ; repeat for all elements of snake_pointers
+        ; for RIGHT movement only
+        ; for LEFT we will need to decrement
+        ; for UP we will need to decrease by 8
+        ; for DOWN we will need to increase by 8 (or the other way round)
+        mov rcx, [snake_pointers]
+        lea rdx, [snake_pointers]
+        ; rcx now has the value of the start of snake pointers, which corresponds to a memory address on canvas
+        ; rdx now has the memory address of the start of snake pointers
+        mov byte [rcx], 0
+
+        inc rcx
+        mov qword [rdx], rcx
     
     ; procedure - increases snake length by 1
     grow_snake:
