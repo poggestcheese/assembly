@@ -34,8 +34,7 @@ section .bss
     stdout_info resb 22
     x_size resw 1
     y_size resw 1
-    x_midpoint resw 1
-    y_midpoint resw 1
+    x_midpoint resd 1
 
 section .text
     global main
@@ -197,7 +196,21 @@ section .text
         ; first clear the console
         call clear_console
         
+        ; calculate midpoint
+        movzx rcx, word [x_size]
+        mov rdx, 2
+        call divide
+        shl rax, 16
+        mov x_midpoint, rax
         
+        movzx rcx, word [y_size]
+        mov rdx, 2
+        call divide
+        add rax, [x_midpoint]
+
+        mov rcx, rax
+
+        call move_console_cursor
 
         lea rbx, [canvas]
         mov r12, 0
