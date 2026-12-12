@@ -300,12 +300,17 @@ section .text
     ; rdx = the y-length of the intended print
     find_console_midpoint:
         sub rsp, 40
-        movzx rcx, word [y_size]
-        sub rcx, 2
+        call clear_console
+
+        sub rcx, [y_size]
+        neg rcx
+        mov r11, rdx
+        
         mov rdx, 2
         call divide
         shl rax, 16
-        mov [coord], rax
+        ; rax now stores the first part of the coord, with trailing zeros
+
         movzx rcx, word [x_size]
         mov rdx, 2
         call divide
