@@ -56,8 +56,6 @@ section .text
         game_loop:
             call draw_board
             call input
-            cmp byte [rax], 0
-            jz game_loop
             call move_snake
             mov rcx, 1000
             call Sleep
@@ -149,13 +147,14 @@ section .text
         sub rsp, 40
 
         mov rcx, [input_handle]
-        mov rdx, inputsNum
+        lea rdx, inputsNum
         call GetNumberOfConsoleInputEvents
 
-        cmp inputsNum, 0
-        jnz continue
+        cmp dword [inputsNum], 0
+        jnz input_continue
+        jz input_end
 
-        continue:
+        input_continue:
             mov rcx, [input_handle]
             lea rdx, [input_buffer]
             mov r8, 1
@@ -164,9 +163,11 @@ section .text
 
             call ReadConsoleInputA
             call convert_input
-            
-        add rsp, 40
-        ret
+            jmp input_end
+
+        input_end:
+            add rsp, 40
+            ret
 
     ; procedure - converts keyboard input into a direction value or keyboard input string
     ; left = 1, up = 2, right = 3, down = 4
