@@ -6,6 +6,7 @@ extern WriteConsoleA
 extern ReadConsoleInputA
 extern SetConsoleMode
 extern GetConsoleScreenBufferInfo
+extern FillConsoleOutputCharacterA
 
 section .data
     title db "Welcome to Snake.", 13, 10, 0
@@ -14,10 +15,11 @@ section .data
     left db "[KEY LEFT]", 0
     right db "[KEY RIGHT]", 0
     zero db 0
-    snake_block db "█", 0
+    snake_block db "#", 0
     dot db ".", 0
     apple_block db "@", 0
     new_line_char db 13, 10, 0
+    coord db ""
 
 section .bss
     charsWritten resd 1
@@ -180,8 +182,7 @@ section .text
     
     draw_board:
         ; first clear the console
-        lea rcx, [clear_console_command]
-        call print
+        call clear_console
 
         lea rbx, [canvas]
         mov r12, 0
@@ -251,11 +252,13 @@ section .text
         sub ax, [stdout_info + 14]
         mov word [x_size], ax
 
-        mov rcx, x_size
-        call print
+        mul [y_size]
 
-        mov rcx, y_size
-        call print
+        mov rcx, [output_handle]
+        mov rdx, ' '
+        mov r8, ax
+        mov r9, 
+        lea dword [rsp + 32], [charsWritten]
 
         add rsp, 40
         ret
