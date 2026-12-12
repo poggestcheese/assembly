@@ -103,8 +103,9 @@ section .text
         ; loads the memory address of the start of snake_pointers
         add rcx, rdx
         ; the first empty memory address of snake_pointers is now stored in rcx
-        mov rax, 
-        mov byte [rcx], 
+        lea rax, [canvas + 136]
+        ; find the memory address of the canvas we just assigned 1 to
+        mov byte [rcx], rax
         ; put in the canvas memory address of the snake block
 
         call draw_board
