@@ -42,7 +42,6 @@ section .text
     main:
         sub rsp, 40
         call initialise
-        call clear_console
 
         game_loop:
             call input
@@ -57,7 +56,7 @@ section .text
         add rsp, 40
         ret
     
-    ; procedure - fetches console handle and saves to .bss var, (makes the board tbc)
+    ; procedure - fetches console handle and saves to .bss var, clears the console, (makes the board tbc)
     initialise:
         sub rsp, 40
 
@@ -73,6 +72,8 @@ section .text
         mov rdx, 0x0001
         ; sets this to ENABLE_PROCESSED_INPUT mode
         call SetConsoleMode
+
+        call clear_console
 
         lea rcx, [title]
         call print
@@ -236,6 +237,7 @@ section .text
         draw_end:
             ret
     
+    ; procedure - clears the console and sets cursor position to the top left
     clear_console:
         sub rsp, 40
         ; find console dimensions first
@@ -269,7 +271,6 @@ section .text
 
         add rsp, 40
         ret
-        
 
     add_apple:
         ; add to random place
