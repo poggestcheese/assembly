@@ -80,7 +80,7 @@ section .text
         mov rdx, 2
         call divide
         shl rax, 16
-        mov [coord], eax
+        mov [coord], rax
         
         movzx rcx, word [x_size]
         mov rdx, 2
@@ -271,12 +271,16 @@ section .text
         lea rdx, [stdout_info]
         call GetConsoleScreenBufferInfo
 
-        ; find x_size
-        mov ax, [stdout_info]
+        ; find y_size
+        mov ax, [stdout_info + 0x0E]
+        sub ax, [stdout_info + 0x0A]
+        inc ax
         mov word [y_size], ax
 
-        ; find y_size
-        mov ax, [stdout_info + 2]
+        ; find x_size
+        mov ax, [stdout_info + 0x10]
+        sub ax, [stdout_info + 0x0B]
+        inc ax
         mov word [x_size], ax
 
         mul [y_size]
@@ -297,9 +301,8 @@ section .text
     ; rcx = the coordinates as a COORD
     move_console_cursor:
         sub rsp, 40
-        mov rcx, rdx
+        mov rdx, rcx
         mov rcx, [output_handle]
-
         call SetConsoleCursorPosition
         add rsp, 40
         ret
