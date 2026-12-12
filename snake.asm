@@ -72,20 +72,8 @@ section .text
         mov rdx, 0x0001
         ; sets this to ENABLE_PROCESSED_INPUT mode
         call SetConsoleMode
-
         call clear_console
-
-        ; calculate midpoint
-        movzx rcx, word [y_size]
-        mov rdx, 2
-        call divide
-        shl rax, 16
-        mov [coord], rax
-        
-        movzx rcx, word [x_size]
-        mov rdx, 2
-        call divide
-        add rax, [coord]
+        call find_console_midpoint
 
         mov rcx, rax
 
@@ -304,6 +292,24 @@ section .text
         mov rdx, rcx
         mov rcx, [output_handle]
         call SetConsoleCursorPosition
+        add rsp, 40
+        ret
+
+    ; function - finds where the cursor of the console should be placed so that something is printed centrally
+    ; rcx = the x-length of the intended print
+    ; rdx = the y-length of the intended print
+    find_console_midpoint:
+        sub rsp, 40
+        movzx rcx, word [y_size]
+        sub rcx, 2
+        mov rdx, 2
+        call divide
+        shl rax, 16
+        mov [coord], rax
+        movzx rcx, word [x_size]
+        mov rdx, 2
+        call divide
+        add rax, [coord]
         add rsp, 40
         ret
 
