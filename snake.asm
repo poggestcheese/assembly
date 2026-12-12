@@ -18,7 +18,6 @@ section .data
     dot db ".", 0
     apple_block db "@", 0
     new_line_char db 13, 10, 0
-    clear_console_command db 27, "[", 27, "[3J", 27, "[H"
 
 section .bss
     charsWritten resd 1
@@ -31,8 +30,8 @@ section .bss
     canvas resb 256
     snake_pointers resb 256
     stdout_info resb 22
-    x_size resd 1
-    y_size resd 1
+    x_size resw 1
+    y_size resw 1
 
 section .text
     global main
@@ -243,21 +242,23 @@ section .text
         call GetConsoleScreenBufferInfo
 
         ; find x_size
-        mov eax, [stdout_info + 16]
-        sub eax, [stdout_info + 12]
-        mov dword [y_size], eax
+        mov ax, [stdout_info + 16]
+        sub ax, [stdout_info + 12]
+        mov word [y_size], ax
 
         ; find y_size
-        mov eax, [stdout_info + 10]
-        sub eax, [stdout_info + 14]
-        mov dword [x_size], eax
+        mov ax, [stdout_info + 10]
+        sub ax, [stdout_info + 14]
+        mov word [x_size], ax
 
-        mov rcx, [x_size]
+        mov rcx, x_size
         call print
 
-        mov rcx, [y_size]
+        mov rcx, y_size
         call print
+
         add rsp, 40
+        ret
         
 
     add_apple:
