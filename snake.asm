@@ -17,6 +17,7 @@ section .data
     dot db ".", 0
     apple_block db "@", 0
     new_line_char db 13, 10, 0
+    clear_console_command db 27, "[", 27, "[3J", 27, "[H"
 
 section .bss
     charsWritten resd 1
@@ -37,12 +38,14 @@ section .text
         call initialise
 
         game_loop:
+            call draw_board
             call input
             cmp byte [rax], 0
             jz game_loop
 
             mov rcx, rax
             call print
+
             jmp game_loop
         
         add rsp, 40
@@ -173,10 +176,15 @@ section .text
         ret
     
     draw_board:
+        ; first clear the console
+        lea rcx, [clear_console_command]
+        call print
+
         lea rbx, [canvas]
         mov r12, 0
         ; r12 = the thing being incremented
-        ; loop through the canvas, check if the canvas index is in the snakepointers array
+        ; loop through the canvas, check if the canvas index is in the snakepointers array D
+        ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2 D
         jmp loop
         loop:
             cmp r12, 256
@@ -187,6 +195,7 @@ section .text
             call mod
             cmp rax, 0
             jz new_line
+            ; adds a new line every 16 iterations
 
             cmp byte [rbx + r12], 0
             jz empty
