@@ -377,20 +377,32 @@ section .text
         ; for UP we will need to decrease by 16
         ; for DOWN we will need to increase by 16 (or the other way round)
         
-        mov r8, 0 ; increment
-        mov r9, [snake_pointers_end_pointer] ; memory address of first free space on the snake_pointers buffer
+        mov r8, 0 ; memory offset of snake_pointers
+        mov r9, [snake_pointers_end_pointer] ; end offset of snake_pointers
+        mov rax, 0 ; previous value of the prior element on canvas
         jmp move_snake_loop
         move_snake_loop:
             lea rdx, [snake_pointers]
             ; memory address on snake pointers
             add rdx, r8
+            cmp r8, r9
+            jz end
             mov rcx, [rdx]
             ; value of nth element in snake_pointers is now in rcx (memory address of snake on canvas)
             ; i am going to do right direction only for now, add checks for direction in the future
             mov byte [rcx], 0
+            ; changes the state of the old square to empty space
+            ; we need to change this to the state of the square behind
             inc rcx
             mov byte [rcx], 1
+            ; changes the state of the new square to a snake
             mov qword [rdx], rcx
+            ; changes value of snake pointer element to the memory address on canvas of new square
+            add r8, 8
+            jmp move_snake_loop
+        
+        end:
+            ret
 
     
     ; procedure - increases snake length by 1
