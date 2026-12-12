@@ -8,6 +8,7 @@ extern SetConsoleMode
 extern GetConsoleScreenBufferInfo
 extern FillConsoleOutputCharacterA
 extern SetConsoleCursorPosition
+extern SetConsoleCursorInfo
 
 section .data
     title db "Snake", 0
@@ -20,6 +21,7 @@ section .data
     dot db ".", 0
     apple_block db "@", 0
     new_line_char db 13, 10, 0
+    console_cursor_info dq 0x0000000000000064
 
 section .bss
     charsWritten resd 1
@@ -46,19 +48,17 @@ section .text
         call initialise
 
         game_loop:
+            call draw_board
             call input
             cmp byte [rax], 0
             jz game_loop
-
-            mov rcx, rax
-            call print
 
             jmp game_loop
         
         add rsp, 40
         ret
     
-    ; procedure - fetches console handle and saves to .bss var, clears the console, (makes the board tbc)
+    ; procedure - fetches console handle and saves to .bss var, clears the console, makes the board, disables showing cursor on console
     initialise:
         sub rsp, 40
 
@@ -82,6 +82,10 @@ section .text
 
         mov rcx, rax
         call move_console_cursor
+
+        mov rcx, [output_handle]
+        mov rdx, [console_cursor_info]
+        call SetConsoleCursorInfo
 
         lea rcx, [title]
         call print
