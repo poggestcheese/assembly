@@ -5,6 +5,7 @@ extern GetStdHandle
 extern WriteConsoleA
 extern ReadConsoleInputA
 extern SetConsoleMode
+extern GetConsoleScreenBufferInfo
 
 section .data
     title db "Welcome to Snake.", 13, 10, 0
@@ -29,6 +30,9 @@ section .bss
     direction resb 1
     canvas resb 256
     snake_pointers resb 256
+    stdout_info resb 22
+    x_size resd 1
+    y_size resd 1
 
 section .text
     global main
@@ -38,7 +42,7 @@ section .text
         call initialise
 
         game_loop:
-            call draw_board
+            call clear_console
             call input
             cmp byte [rax], 0
             jz game_loop
@@ -231,6 +235,31 @@ section .text
         draw_end:
             ret
     
+    clear_console:
+        sub rsp, 40
+        ; find console dimensions first
+        mov rcx, [output_handle]
+        lea rdx, [stdout_info]
+        call GetConsoleScreenBufferInfo
+
+        ; find x_size
+        mov eax, [stdout_info + 16]
+        sub eax, [stdout_info + 12]
+        mov dword [y_size], eax
+
+        ; find y_size
+        mov eax, [stdout_info + 10]
+        sub eax, [stdout_info + 14]
+        mov dword [x_size], eax
+
+        mov rcx, [x_size]
+        call print
+
+        mov rcx, [y_size]
+        call print
+        add rsp, 40
+        
+
     add_apple:
         ; add to random place
     
