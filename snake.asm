@@ -7,6 +7,7 @@ extern ReadConsoleInputA
 extern SetConsoleMode
 extern GetConsoleScreenBufferInfo
 extern FillConsoleOutputCharacterA
+extern SetConsoleCursorPosition
 
 section .data
     title db "Welcome to Snake.", 13, 10, 0
@@ -41,9 +42,9 @@ section .text
     main:
         sub rsp, 40
         call initialise
+        call clear_console
 
         game_loop:
-            call clear_console
             call input
             cmp byte [rax], 0
             jz game_loop
@@ -256,9 +257,17 @@ section .text
 
         mov rcx, [output_handle]
         mov rdx, ' '
-        mov r8, ax
-        mov r9, 
-        lea dword [rsp + 32], [charsWritten]
+        movzx r8, ax
+        mov r9, 0
+        lea rax, [charsWritten]
+        mov [rsp + 32], rax
+
+        call FillConsoleOutputCharacterA
+
+        mov rcx, [output_handle]
+        mov rdx, 0
+
+        call SetConsoleCursorPosition
 
         add rsp, 40
         ret
