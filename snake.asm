@@ -363,47 +363,39 @@ section .text
         ; add to random place
     
     move_snake:
-        ; find the value of the first element on snake_pointers
-        ; then increment that on snake_pointers
-        ; then update canvas so that this new address is marked as a snake
-        ; change old memory address to be marked as empty space
-        ; find the value of the second element on snake_pointers
-        ; change that to the previous value of the first element
-        ; then update canvas so this new address is marked as a snake
-        ; change old memory address to be marked as empty space
-        ; repeat
-        ; for RIGHT movement only
-        ; for LEFT we will need to decrement
-        ; for UP we will need to decrease by 16
-        ; for DOWN we will need to increase by 16 (or the other way round)
-        
-        mov r8, 0 ; memory offset of snake_pointers
-        mov r9, [snake_pointers_end_pointer] ; end offset of snake_pointers
-        mov rax, 0 ; previous value of the prior element on canvas
-        jmp move_snake_loop
+        ; find the position of the first element on snake_pointers
+        ; then save its old position to a register (probably rcx)
+        ; then update that position in a way suitable to the direction (increment for right, decrement for left, increase by 16 for down, decrease by 16 for up) on snake_pointers
+        ; then update canvas so that this new position is marked as a snake
+        ; then update canvas so that the old position is marked as empty space
+        ; save new position to the same offset on snake_pointers (find the offset first)
+        ; find the position of the second element on snake_pointers
+        ; save its old position to another register (probably rdx)
+        ; then update its position to the position saved in rcx
+        ; then update canvas so that this position in rcx is marked as a snake
+        ; then update canvas so the old position is marked by empty space
+        ; then save the rdx position to rcx
+        ; etc..
+
+        ; process head first
+        mov r9, 0
+        ; current index of snake_pointers (offset)
+        mov r10, [snake_pointers_end_pointer]
+        ; make sure it never exceeds length of snake_pointers
+        mov rax, [snake_pointers + r9]
+        lea r8, [snake_pointers + r9]
+        mov rcx, rax
+        inc rax
+        mov byte [rax], 1
+        mov byte [rcx], 0
+        mov qword [r8], rax
+
         move_snake_loop:
-            lea rdx, [snake_pointers]
-            ; memory address on snake pointers
-            add rdx, r8
-            cmp r8, r9
+            cmp r9, r10
             jz end
-            mov rcx, [rdx]
-            ; value of nth element in snake_pointers is now in rcx (memory address of snake on canvas)
-            ; i am going to do right direction only for now, add checks for direction in the future
-            mov byte [rcx], 0
-            ; changes the state of the old square to empty space
-            ; we need to change this to the state of the square behind
-            inc rcx
-            mov byte [rcx], 1
-            ; changes the state of the new square to a snake
-            mov qword [rdx], rcx
-            ; changes value of snake pointer element to the memory address on canvas of new square
-            add r8, 8
-            jmp move_snake_loop
         
         end:
             ret
-
     
     ; procedure - increases snake length by 1
     grow_snake:
