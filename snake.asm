@@ -35,6 +35,7 @@ section .bss
     x_size resw 1
     y_size resw 1
     x_midpoint resw 1
+    y_midpoint resw 1
 
 section .text
     global main
@@ -196,20 +197,7 @@ section .text
         ; first clear the console
         call clear_console
         
-        ; calculate the middle point
-        movzx rcx, [x_size]
-        mov rdx, 2
-        call divide
-        shl eax, 16
-        mov [x_midpoint], eax
-
-        movzx rcx, [y_size]
-        mov rdx, 2
-        call divide
-        mov [y_midpoint], ax
-
-        mov ecx, [x_midpoint] + [y_midpoint]
-        call move_console_cursor
+        
 
         lea rbx, [canvas]
         mov r12, 0
