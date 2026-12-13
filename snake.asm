@@ -52,20 +52,20 @@ section .bss
     snake_pointers_end_pointer resq 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
     game_ended resb 1
-    ascii_list resb 4
+    ascii_list resb 5
     ascii_list_end_pointer resb 1
 
 section .text
     global main
 
     main:
-        sub rsp, 40
         push rbx
+        sub rsp, 32
+        call initialise
         mov eax, 1
         cpuid
         bt ecx, 30
         jnc unsupported
-        call initialise
 
         game_loop:
             call draw_board
@@ -150,7 +150,7 @@ section .text
         add rcx, rax
         mov byte [rcx], 1
         mov qword [snake_pointers], rcx
-        mov byte [score], 0
+        mov dword [score], 0
         mov byte [game_ended], 0
 
         call add_apple
@@ -197,8 +197,8 @@ section .text
     ; procedure - takes keyboard input from user
     ; rcx = whether to wait for input or not
     input:
-        sub rsp, 48
         push rbx
+        sub rsp, 48
 
         mov rbx, rcx
         mov rcx, [input_handle]
@@ -343,8 +343,8 @@ section .text
         ; check if rax is 0
         ; if not, repeat for rax
         ; then reverse the list
-        sub rsp, 32
         push rbx
+        sub rsp, 32
         mov r8, 10
         mov rax, rcx
         mov byte [ascii_list], 0
@@ -377,11 +377,11 @@ section .text
 
     ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
-        sub rsp, 72
         push rbx
         push r12
         push r13
         push r14
+        sub rsp, 40
         lea rbx, [canvas]
         mov r12, 0
         mov r13, 0
@@ -445,11 +445,11 @@ section .text
             jmp loop
         
         draw_end:
+            add rsp, 40
             pop rbx
             pop r12
             pop r13
             pop r14
-            add rsp, 72
             ret
     
     ; procedure - clears the console and sets cursor position to the top left
@@ -503,7 +503,10 @@ section .text
     ; rdx = the y-length of the intended print
     ; returns the midpoint (taking into account object dimensions) as a COORD in rax, sets x-mid and y-mid variables
     find_console_midpoint:
-        sub rsp, 40
+        push r13
+        push r14
+        push r15
+        sub rsp, 32
         mov r14, rcx
         mov r15, rdx
 
@@ -529,11 +532,19 @@ section .text
         add r13, rax
 
         mov rax, r13
-        add rsp, 40
+        add rsp, 32
+        pop r13
+        pop r14
+        pop r15
         ret
     
     ; procedure - moves the snake
     move_snake:
+        push rbx
+        push r12
+        push r13
+        push r14
+        push r15
         sub rsp, 88
         ; find the position of the first element on snake_pointers
         ; then save its old position to a register (probably rcx)
@@ -561,7 +572,6 @@ section .text
         ; do some maths uhh
         ; call end_game procedure
 
-        push rbx
         mov rbx, 0
 
         ; process head first
@@ -647,11 +657,6 @@ section .text
             ; for 5x5 grid, the offsets are 0, 1, 2, 3, 4
             ; first element of a row means index mod 5 == 0, last means index mod 5 == 4
             ; rcx = og position, rax = proposed new position
-
-            push r12
-            push r13
-            push r14
-            push r15
 
             lea r12, [canvas]
             mov r13, board_size * board_size
@@ -805,16 +810,15 @@ section .text
         ; else generate it again
         mov rcx, 0
         mov rdx, board_size * board_size
-        mov rax, [score]
-        inc rax
-        cmp rax, rdx
+        mov eax, [score]
+        inc eax
+        cmp eax, rdx
         jz end_game
         dec rdx
         call randint
         lea rcx, [canvas]
         add rax, rcx
-        mov rcx, [rax]
-        cmp rcx, 0
+        cmp byte [rax], 0
         jnz add_apple
         mov byte [rax], 2
         ret
