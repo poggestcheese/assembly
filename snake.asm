@@ -433,6 +433,7 @@ section .text
         ; call end_game procedure
 
         push rbx
+        mov rbx, 0
 
         ; process head first
         mov r9, 0
@@ -491,21 +492,21 @@ section .text
         
         move_head_right:
             inc rax
-            jmp collision_check
+            jmp wall_collision_check
         
         move_head_left:
             dec rax
-            jmp collision_check
+            jmp wall_collision_check
         
         move_head_up:
             sub rax, board_size
-            jmp collision_check
+            jmp wall_collision_check
         
         move_head_down:
             add rax, board_size
-            jmp collision_check
+            jmp wall_collision_check
         
-        collision_check:
+        wall_collision_check:
             ; add hit wall logic
             ; check if the proposed new coordinate is out of bounds
             ; calculate bounds
@@ -539,25 +540,45 @@ section .text
             mov r14, rax
             mov r15, rcx
 
-            ; preserve rdx to another register?
             mov rdx, board_size
             call mod
 
+            cmp rax, 0
+            jz check_left_wall_collision
 
-            mov rax, r14
-            mov rcx, r15
+            mov rcx, r14
+            mov rdx, board_size
+            call mod
+            cmp rax, 0
+            jz check_right_wall_collision
 
-            pop r12
-            pop r13
-            pop r14
-            pop r15
-
-            cmp [rax], 0
-            jz update_positions
-            cmp [rax], 1
-            jz hit_snake
-            cmp [rax], 2
-            jz hit_apple
+            check_left_wall_collision:
+                mov rcx, r14
+                mov rdx, board_size
+                call mod
+                cmp rax, 4
+                jz hit_wall
+                mov rax, r14
+                mov rcx, r15
+                pop r12
+                pop r13
+                pop r14
+                pop r15
+                jmp check_other_variables
+            
+            check_left_wall_collision:
+                mov rcx, r15
+                mov rdx, board_size
+                call mod
+                cmp rax, 4
+                jz hit_wall
+                mov rax, r14
+                mov rcx, r15
+                pop r12
+                pop r13
+                pop r14
+                pop r15
+                jmp check_other_variables
         
         hit_apple:
             inc byte [score]
@@ -570,6 +591,8 @@ section .text
         
         hit_wall:
             mov byte [game_ended], 1
+            mov rax, r14
+            mov rcx, r15
             pop r12
             pop r13
             pop r14
@@ -587,6 +610,14 @@ section .text
             mov qword [r8], rax
             add r9, 8
             jmp move_snake_loop
+        
+        check_other_variables:
+            cmp [rax], 0
+            jz update_positions
+            cmp [rax], 1
+            jz hit_snake
+            cmp [rax], 2
+            jz hit_apple
     
     ; function - returns the centre of the canvas as an index of the canvas buffer
     find_canvas_centre:
