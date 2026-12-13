@@ -24,6 +24,7 @@ section .data
     apple_block db "@", 0
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
+    board_size dq 16
 
 section .bss
     charsWritten resd 1
@@ -82,8 +83,8 @@ section .text
         call SetConsoleMode
         call clear_console
 
-        mov rcx, 16
-        mov rdx, 16
+        mov rcx, [board_size]
+        mov rdx, [board_size]
         call find_console_midpoint
 
         mov rcx, rax
@@ -258,11 +259,13 @@ section .text
         ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2
         jmp loop
         loop:
-            cmp r12, 256
+            mov rax, [board_size]
+            mul rax, [board_size]
+            cmp r12, rax
             jz draw_end
 
             mov rcx, r12
-            mov rdx, 16
+            mov rdx, [board_size]
             call mod
             cmp rax, 0
             jz new_line
@@ -279,7 +282,8 @@ section .text
             mov rax, [y_mid]
             add rax, 1
             add rax, r13
-            shl rax, 16
+            mov cl, [board_size]
+            shl rax, cl
             mov rcx, [x_mid]
             add rax, rcx
             mov rcx, rax
@@ -388,9 +392,6 @@ section .text
         mov rax, r13
         add rsp, 40
         ret
-
-    add_apple:
-        ; add to random place
     
     ; procedure - moves the snake (to the right only for now)
     move_snake:
@@ -454,11 +455,11 @@ section .text
             jmp tidy
         
         move_head_up:
-            sub rax, 16
+            sub rax, [board_size]
             jmp tidy
         
         move_head_down:
-            add rax, 16
+            add rax, [board_size]
             jmp tidy
         
         tidy:
@@ -484,3 +485,6 @@ section .text
         ; put in the canvas memory address of the snake block to that memory address
         add qword [snake_pointers_end_pointer], 8
         ; increment the end pointer
+    
+    add_apple:
+        ; add to random place
