@@ -397,7 +397,7 @@ section .text
         add rsp, 40
         ret
     
-    ; procedure - moves the snake (to the right only for now)
+    ; procedure - moves the snake
     move_snake:
         ; find the position of the first element on snake_pointers
         ; then save its old position to a register (probably rcx)
@@ -413,15 +413,29 @@ section .text
         ; then save the rdx position to rcx
         ; etc..
 
+        ; need to add collision detection
+        ; if the head hits an apple?
+        ; check the value on canvas of the proposed new snake pointer position
+        ; if its an apple continue the overwrite
+        ; but call add_apple procedure and increment score
+        ; if the head hits its own tail?
+        ; check value on canvas of the proposed new snake pointer poisition
+        ; if its a snake call end_game procedure
+        ; if the head hits a wall?
+        ; do some maths uhh
+        ; call end_game procedure
+
         ; process head first
         mov r9, 0
         ; current index of snake_pointers (offset)
         mov r10, [snake_pointers_end_pointer]
         ; make sure it never exceeds length of snake_pointers
         lea r11, [snake_pointers]
-        mov rax, [r11 + r9]
-        lea r8, [r11 + r9]
+        ; memory location storing the position of head of snake
+        mov rax, [r11]
+        ; position of head of snake
         mov rcx, rax
+        ; moves value of head of snake to rcx
         cmp [direction], 3
         jz move_head_right
         cmp [direction], 1
@@ -433,14 +447,21 @@ section .text
 
         move_snake_loop:
             cmp r9, r10
+            ; check if the offset is equal to the length of snake_pointers
             jz end
 
             lea r11, [snake_pointers]
+            ; memory location storing the position of head of snake
             mov rax, [r11 + r9]
+            ; position of current snake block
             lea r8, [r11 + r9]
+            ; memory location storing position of current snake block
             mov rdx, rax
+            ; rdx now has position of current snake block
             mov qword [r8], rcx
+            ; the memory location storing position of current snake block is changed to the
             mov byte [rdx], 0
+            ; change the value of current snake
             mov byte [rcx], 1
             mov rcx, rdx
 
