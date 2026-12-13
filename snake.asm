@@ -540,6 +540,8 @@ section .text
             mov r14, rax
             mov r15, rcx
 
+            mov rcx, r15
+            sub rcx, r12
             mov rdx, board_size
             call mod
 
@@ -547,6 +549,7 @@ section .text
             jz check_left_wall_collision
 
             mov rcx, r14
+            sub rcx, r12
             mov rdx, board_size
             call mod
             cmp rax, 0
@@ -554,6 +557,7 @@ section .text
 
             check_left_wall_collision:
                 mov rcx, r14
+                sub rcx, r12
                 mov rdx, board_size
                 call mod
                 cmp rax, 4
@@ -566,8 +570,9 @@ section .text
                 pop r15
                 jmp check_other_variables
             
-            check_left_wall_collision:
+            check_right_wall_collision:
                 mov rcx, r15
+                sub rcx, r12
                 mov rdx, board_size
                 call mod
                 cmp rax, 4
