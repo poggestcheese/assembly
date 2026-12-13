@@ -52,7 +52,8 @@ section .bss
     snake_pointers_end_pointer resq 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
     game_ended resb 1
-    ascii_number resb board_size * board_size
+    ascii_list resb 4
+    ascii_list_end_pointer resb 1
 
 section .text
     global main
@@ -101,7 +102,7 @@ section .text
             call convert_number_to_ascii
             lea rcx, [score_title]
             call print
-            lea rcx, [ascii_number]
+            lea rcx, [ascii_list]
             call print
             mov rcx, 1
             call input
@@ -305,6 +306,28 @@ section .text
         div r11
         ret
     
+    ; function - reverses a buffer
+    ; rcx = memory address of buffer
+    ; rdx = length of buffer
+    reverse:
+        ; rcx = start pointer
+        ; rdx = end pointer
+        add rdx, rcx
+        dec rdx
+        reverse_loop:
+            cmp rcx, rdx
+            jae end_reverse
+            mov r8b, [rcx]
+            mov r9b, [rdx]
+            mov byte [rcx], r9b
+            mov byte [rdx], r8b
+            inc rcx
+            dec rdx
+        
+        end_reverse:
+            ret
+        
+
     ; function - converts a number to ascii and saves it to memory (var ascii_number)
     ; rcx = number
     convert_number_to_ascii:
@@ -320,7 +343,33 @@ section .text
         ; check if rax is 0
         ; if not, repeat for rax
         ; then reverse the list
+        sub rsp, 40
+        push rbx
+        mov r8, 10
+        mov rax, rcx
+        mov byte [ascii_list], 0
+        mov byte [ascii_list + 1], 0
+        mov byte [ascii_list + 2], 0
+        mov byte [ascii_list + 3], 0
+        mov byte [ascii_list_end_pointer], 0
+        xor rdx, rdx
+        conversion_loop:
+            lea rbx, [ascii_list]
+            div r8
+            add rdx, 48
+            mov rcx, [ascii_list_end_pointer]
+            add rbx, rcx
+            mov byte [rbx], rdx
+            inc [ascii_list_end_pointer]
+            cmp rax, 0
+            jnz conversion_loop
         
+        ; reverse the buffer
+        lea rcx, [ascii_list]
+        mov rdx, [ascii_list_end_pointer]
+        call reverse
+        pop rbx
+        add rsp, 40
         ret
 
     ; procedure - draws the board based on values placed in the canvas buffer
