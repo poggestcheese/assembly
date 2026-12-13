@@ -24,7 +24,7 @@ section .data
     apple_block db "@", 0
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
-    board_size dq 16
+    board_size equ 5
 
 section .bss
     charsWritten resd 1
@@ -35,7 +35,7 @@ section .bss
     inputsNum resd 1
     inputsRead resd 1
     direction resb 1
-    canvas resb 256
+    canvas resb board_size * board_size
     stdout_info resb 22
     x_size resq 1
     y_size resq 1
@@ -83,8 +83,8 @@ section .text
         call SetConsoleMode
         call clear_console
 
-        mov rcx, [board_size]
-        mov rdx, [board_size]
+        mov rcx, board_size
+        mov rdx, board_size
         call find_console_midpoint
 
         mov rcx, rax
@@ -100,8 +100,10 @@ section .text
         mov byte [direction], 3
         mov qword [snake_pointers_end_pointer], 8
 
-        mov byte [canvas + 136], 1
-        lea rcx, [canvas + 136]
+        call find_canvas_centre
+        lea rcx, [canvas]
+        add rcx, rax
+        mov byte [rcx], 1
         mov qword [snake_pointers], rcx
 
         add rsp, 40
@@ -259,13 +261,13 @@ section .text
         ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2
         jmp loop
         loop:
-            mov rax, [board_size]
-            mul rax, [board_size]
+            mov rax, board_size
+            mul rax, board_size
             cmp r12, rax
             jz draw_end
 
             mov rcx, r12
-            mov rdx, [board_size]
+            mov rdx, board_size
             call mod
             cmp rax, 0
             jz new_line
@@ -282,7 +284,7 @@ section .text
             mov rax, [y_mid]
             add rax, 1
             add rax, r13
-            mov cl, [board_size]
+            mov cl, board_size
             shl rax, cl
             mov rcx, [x_mid]
             add rax, rcx
@@ -455,11 +457,11 @@ section .text
             jmp tidy
         
         move_head_up:
-            sub rax, [board_size]
+            sub rax, board_size
             jmp tidy
         
         move_head_down:
-            add rax, [board_size]
+            add rax, board_size
             jmp tidy
         
         tidy:
@@ -469,6 +471,19 @@ section .text
             add r9, 8
             jmp move_snake_loop
     
+    ; function - returns the centre of the canvas as an index of the canvas buffer
+    find_canvas_centre:
+        sub rsp, 40
+        mov rcx, board_size
+        mov rdx, 2
+        call divide
+        inc rax
+        mov rcx, rax
+        mul rax, board_size
+        add rax, rcx
+        add rsp, 40
+        ret
+
     ; procedure - increases snake length by 1
     grow_snake:
         ; somehow i need to find the square on the canvas immediately adjacent to the tail of the snake, change that from 0 to 1 then we can update these
