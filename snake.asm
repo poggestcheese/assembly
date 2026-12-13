@@ -47,6 +47,7 @@ section .bss
     ; this stores the relative memory locations of every node on the canvas that is a snake according to canvas
     snake_pointers_end_pointer resq 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
+    game_ended resb 1
 
 section .text
     global main
@@ -59,6 +60,8 @@ section .text
             call draw_board
             mov rcx, 200
             call Sleep
+            cmp [game_ended], 1
+            jz game_loop
             call input
             call move_snake
             jmp game_loop
@@ -108,6 +111,7 @@ section .text
         mov byte [rcx], 1
         mov qword [snake_pointers], rcx
         mov byte [score], 0
+        mov byte [game_ended], 0
 
         add rsp, 40
         ret
@@ -480,7 +484,7 @@ section .text
         end_move_snake:
             cmp rbx, 1
             jz call_add_apple
-            
+
             pop rbx
             ret
         
@@ -509,6 +513,14 @@ section .text
             inc byte [score]
             call add_apple
             jmp update_positions
+        
+        hit_snake:
+            mov byte [game_ended], 1
+            jmp end_move_snake
+        
+        hit_wall:
+            mov byte [game_ended], 1
+            jmp end_move_snake
         
         call_add_apple:
             call add_apple
