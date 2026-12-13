@@ -66,7 +66,7 @@ section .text
 
         game_loop:
             call draw_board
-            mov rcx, 200
+            mov rcx, 1000
             call Sleep
             cmp [game_ended], 1
             jz end_game
@@ -142,6 +142,8 @@ section .text
         mov qword [snake_pointers], rcx
         mov byte [score], 0
         mov byte [game_ended], 0
+
+        call add_apple
 
         add rsp, 40
         ret
@@ -724,20 +726,15 @@ section .text
         mov rdx, board_size * board_size
         dec rdx
         call randint
+        lea rcx, [canvas]
+        add rax, rcx
+        mov rcx, [rax]
+        cmp rcx, 0
+        jnz add_apple
+        mov byte [rax], 2
+        ret
 
     ; procedure - increases snake length by 1
     grow_snake:
         ; somehow i need to find the square on the canvas immediately adjacent to the tail of the snake, change that from 0 to 1 then we can update these
-
-        mov rcx, [snake_pointers_end_pointer]
-        ; loads the value of the end pointer into rcx
-        lea rdx, snake_pointers
-        ; loads the memory address of the start of snake_pointers
-        add rcx, rdx
-        ; the first empty memory address of snake_pointers is now stored in rcx
-        lea rax, [canvas + 136]
-        ; find the memory address of the canvas we just assigned 1 to
-        mov [rcx], rax
-        ; put in the canvas memory address of the snake block to that memory address
-        add qword [snake_pointers_end_pointer], 8
-        ; increment the end pointer
+        ret
