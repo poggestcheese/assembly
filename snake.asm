@@ -55,10 +55,10 @@ section .text
 
         game_loop:
             call draw_board
+            mov rcx, 200
+            call Sleep
             call input
             call move_snake
-            mov rcx, 1000
-            call Sleep
             jmp game_loop
         
         add rsp, 40
@@ -189,18 +189,34 @@ section .text
         jz return_down
         jmp return_neither
         return_down:
+            cmp byte [direction], 4
+            jz return_neither
+            cmp byte [direction], 2
+            jz return_neither
             mov rax, down
             mov byte [direction], 4
             ret
         return_left:
+            cmp byte [direction], 1
+            jz return_neither
+            cmp byte [direction], 3
+            jz return_neither
             mov rax, left
             mov byte [direction], 1
             ret
         return_up:
+            cmp byte [direction], 4
+            jz return_neither
+            cmp byte [direction], 2
+            jz return_neither
             mov rax, up
             mov byte [direction], 2
             ret
         return_right:
+            cmp byte [direction], 1
+            jz return_neither
+            cmp byte [direction], 3
+            jz return_neither
             mov rax, right
             mov byte [direction], 3
             ret
