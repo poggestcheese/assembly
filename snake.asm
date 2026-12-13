@@ -11,6 +11,7 @@ extern SetConsoleCursorPosition
 extern SetConsoleCursorInfo
 extern Sleep
 extern GetNumberOfConsoleInputEvents
+extern ExitProcess
 
 section .data
     title db "Snake", 0
@@ -25,6 +26,7 @@ section .data
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
     board_size equ 5
+    game_over db "Game Over: Press a key to exit", 13, 10
 
 section .bss
     charsWritten resd 1
@@ -61,13 +63,26 @@ section .text
             mov rcx, 200
             call Sleep
             cmp [game_ended], 1
-            jz game_loop
+            jz end_game
+            mov rcx, 0
             call input
             call move_snake
             jmp game_loop
         
-        add rsp, 40
-        ret
+        end_game:
+            mov rcx, 1500
+            call Sleep
+            mov rcx, 30
+            mov rdx, 1
+            call find_console_midpoint
+            mov rcx, rax
+            call move_console_cursor
+            lea rcx, [game_over]
+            call print
+            mov rcx, 1
+            call input
+            mov ecx, 0
+            call ExitProcess
     
     ; procedure - fetches console handle and saves to .bss var, clears the console, sets up the board, direction, and snake position, disables showing cursor on console
     initialise:
@@ -153,9 +168,12 @@ section .text
             jmp check_char
     
     ; procedure - takes keyboard input from user
+    ; rcx = whether to wait for input or not
     input:
-        sub rsp, 40
+        sub rsp, 48
+        push rbx
 
+        mov rbx, rcx
         mov rcx, [input_handle]
         lea rdx, inputsNum
         call GetNumberOfConsoleInputEvents
@@ -173,10 +191,14 @@ section .text
 
             call ReadConsoleInputA
             call convert_input
+            mov rbx, 0
             jmp input_end
 
         input_end:
-            add rsp, 40
+            cmp rbx, 1
+            jz input_continue
+            pop rbx
+            add rsp, 48
             ret
 
     ; procedure - converts keyboard input into a direction value or keyboard input string (do nothing if the snake is moving in opp direction, only allow perp. movement)

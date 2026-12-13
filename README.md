@@ -1,7 +1,9 @@
 # Snake in Assembly
-> A simple game of Snake been built with NASM (Netwide Assembler) for x86-64 architecture on Windows.
+> A simple game of Snake built with NASM (Netwide Assembler) for x86-64 architecture on Windows.
 
-Welcome! As it says on the title, this program is a game of Snake which has been built in Assembly, specifically NASM for x64 architecture systems on Windows, controlled by keyboard arrow key inputs. It runs wholly inside the console and relies on Win64 API calls, meaning there are no external C/C++ modules used.
+Welcome! As it says on the title, this program is a game of Snake which has been built in Assembly, specifically NASM for x64 architecture systems on Windows, controlled by keyboard arrow key inputs. It runs wholly inside the console and relies purely on Win64 API calls, meaning there are no external C/C++ modules used.
+
+No AI was used to directly write any code, or this README, and was purely used for the purposes of researching NASM syntax whilst I got to grips with Assembly.
 
 ## Getting Started
 Please see below for steps on how to start running this program.
@@ -51,6 +53,8 @@ Run the program normally by double clicking the `snake.exe` executable or runnin
 ```bash
 ./snake.exe
 ```
+
+Alternatively, you may run the `build.bat` file which compiles and runs the program for you.
 
 If you would like a different-sized board to play on, edit line 27 of `snake.asm`:
 ```nasm
