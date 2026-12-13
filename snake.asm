@@ -735,6 +735,21 @@ section .text
             jmp update_positions
         
         hit_snake:
+            cmp rbx, 1
+            ; check if the head of the snake hit apple
+            je hit_snake_end
+
+            mov rdx, r10
+            sub rdx, 8
+            lea r11, [snake_pointers]
+            cmp rax, [r11+rdx]
+            jne hit_snake_end
+
+            mov [rsp+40], rax
+            mov rbx, 2
+            jmp update_positions
+        
+        hit_snake_end:
             mov byte [game_ended], 1
             jmp end_move_snake
         
