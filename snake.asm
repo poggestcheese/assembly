@@ -821,21 +821,23 @@ section .text
         ; if that position in canvas currently has a . then change that to @
         ; else generate it again
         sub rsp, 40
-        mov rcx, 0
-        mov edx, board_size * board_size
-        mov eax, [score]
-        inc eax
-        cmp eax, edx
-        jz end_game
-        dec edx
-        call randint
-        lea rcx, [canvas]
-        add rax, rcx
-        cmp byte [rax], 0
-        jnz add_apple
-        mov byte [rax], 2
-        add rsp, 40
-        ret
+
+        do_add_apple:
+            mov rcx, 0
+            mov edx, board_size * board_size
+            mov eax, [score]
+            inc eax
+            cmp eax, edx
+            jz end_game
+            dec edx
+            call randint
+            lea rcx, [canvas]
+            add rax, rcx
+            cmp byte [rax], 0
+            jnz do_add_apple
+            mov byte [rax], 2
+            add rsp, 40
+            ret
 
     ; procedure - increases snake length by 1
     ; rcx = old position of tail of snake
