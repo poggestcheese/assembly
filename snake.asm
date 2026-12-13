@@ -259,6 +259,7 @@ section .text
     
     ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
+        sub rsp, 40
         push rbx
         push r12
         push r13
@@ -330,6 +331,7 @@ section .text
             pop r12
             pop r13
             pop r14
+            add rsp, 40
             ret
     
     ; procedure - clears the console and sets cursor position to the top left
@@ -414,6 +416,7 @@ section .text
     
     ; procedure - moves the snake
     move_snake:
+        sub rsp, 40
         ; find the position of the first element on snake_pointers
         ; then save its old position to a register (probably rcx)
         ; then update that position in a way suitable to the direction (increment for right, decrement for left, increase by 16 for down, decrease by 16 for up) on snake_pointers
@@ -496,6 +499,7 @@ section .text
             jz call_add_apple
 
             pop rbx
+            add rsp, 40
             ret
         
         move_head_right:
@@ -563,6 +567,12 @@ section .text
             cmp rax, 0
             jz check_right_wall_collision
 
+            mov rax, r14
+            mov rcx, r15
+            pop r12
+            pop r13
+            pop r14
+            pop r15
             jmp check_other_variables
 
             check_left_wall_collision:
