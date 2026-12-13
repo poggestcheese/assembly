@@ -255,8 +255,10 @@ section .text
         lea rbx, [canvas]
         mov r12, 0
         mov r13, 0
+        mov r14, 0
         ; r12 = the thing being incremented
-        ; r9 = newline increment
+        ; r13 = newline increment
+        ; r14 = did we just add a new line?
         ; loop through the canvas, check if the canvas index is in the snakepointers array
         ; starting with the canvas buffer memory location in rbx, it checks the data stored at those memory locations for 0, 1 or 2
         jmp loop
@@ -269,10 +271,11 @@ section .text
             mov rcx, r12
             mov rdx, board_size
             call mod
-            cmp rax, 0
+            or rax, r14
             jz new_line
             ; adds a new line every 16 iterations
 
+            mov r14, 0
             cmp byte [rbx + r12], 0
             jz empty
             cmp byte [rbx + r12], 1
@@ -284,14 +287,13 @@ section .text
             mov rax, [y_mid]
             add rax, 1
             add rax, r13
-            mov cl, board_size
-            shl rax, cl
+            shl rax, 16
             mov rcx, [x_mid]
             add rax, rcx
             mov rcx, rax
             call move_console_cursor
-            inc r12
             inc r13
+            mov r14, 1
             jmp loop
 
         empty:
