@@ -697,15 +697,33 @@ section .text
     ; function - returns a random integer between certain bounds (inclusive)
     ; rcx = lower bound
     ; rdx = upper bound
+    ; returns the random integer in rax
     randint:
-        rdrand rax
+        sub rsp, 40
+        mov r8, rcx
+        mov r9, rdx
+        random_loop:
+            rdrand rax
+            jnc random_loop
+        
+        mov rdx, r9
+        sub rdx, r8
+        inc rdx
+        mov rcx, rax
+        call mod
+        add rax, r8
+        add rsp, 40
+        ret
 
     ; procedure - adds an apple to a random place not occupied by a snake
     add_apple:
         ; generate a random integer between 0 to length - 1
         ; if that position in canvas currently has a . then change that to @
         ; else generate it again
-
+        mov rcx, 0
+        mov rdx, board_size * board_size
+        dec rdx
+        call randint
 
     ; procedure - increases snake length by 1
     grow_snake:
