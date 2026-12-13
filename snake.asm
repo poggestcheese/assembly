@@ -259,7 +259,7 @@ section .text
     
     ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
-        sub rsp, 40
+        sub rsp, 72
         push rbx
         push r12
         push r13
@@ -331,7 +331,7 @@ section .text
             pop r12
             pop r13
             pop r14
-            add rsp, 40
+            add rsp, 72
             ret
     
     ; procedure - clears the console and sets cursor position to the top left
@@ -416,7 +416,7 @@ section .text
     
     ; procedure - moves the snake
     move_snake:
-        sub rsp, 40
+        sub rsp, 88
         ; find the position of the first element on snake_pointers
         ; then save its old position to a register (probably rcx)
         ; then update that position in a way suitable to the direction (increment for right, decrement for left, increase by 16 for down, decrease by 16 for up) on snake_pointers
@@ -499,7 +499,7 @@ section .text
             jz call_add_apple
 
             pop rbx
-            add rsp, 40
+            add rsp, 88
             ret
         
         move_head_right:
@@ -607,7 +607,7 @@ section .text
         
         hit_apple:
             inc byte [score]
-            call add_apple
+            mov rbx, 1
             jmp update_positions
         
         hit_snake:
@@ -637,11 +637,11 @@ section .text
             jmp move_snake_loop
         
         check_other_variables:
-            cmp [rax], 0
+            cmp byte [rax], 0
             jz update_positions
-            cmp [rax], 1
+            cmp byte [rax], 1
             jz hit_snake
-            cmp [rax], 2
+            cmp byte [rax], 2
             jz hit_apple
     
     ; function - returns the centre of the canvas as an index of the canvas buffer
@@ -655,6 +655,9 @@ section .text
         add rax, rcx
         add rsp, 40
         ret
+
+    add_apple:
+        ; add to random place
 
     ; procedure - increases snake length by 1
     grow_snake:
@@ -672,6 +675,3 @@ section .text
         ; put in the canvas memory address of the snake block to that memory address
         add qword [snake_pointers_end_pointer], 8
         ; increment the end pointer
-    
-    add_apple:
-        ; add to random place
