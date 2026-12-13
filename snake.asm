@@ -97,14 +97,11 @@ section .text
         call print
 
         mov byte [direction], 3
-        mov qword [snake_pointers_end_pointer], 16
+        mov qword [snake_pointers_end_pointer], 8
 
         mov byte [canvas + 136], 1
         lea rcx, [canvas + 136]
         mov qword [snake_pointers], rcx
-        mov byte [canvas + 137], 1
-        lea rcx, [canvas + 137]
-        mov qword [snake_pointers + 8], rcx
 
         add rsp, 40
         ret
@@ -172,7 +169,7 @@ section .text
             add rsp, 40
             ret
 
-    ; procedure - converts keyboard input into a direction value or keyboard input string
+    ; procedure - converts keyboard input into a direction value or keyboard input string (do nothing if the snake is moving in opp direction, only allow perp. movement)
     ; left = 1, up = 2, right = 3, down = 4
     convert_input:
         mov rax, input_buffer
@@ -404,12 +401,14 @@ section .text
         mov rax, [r11 + r9]
         lea r8, [r11 + r9]
         mov rcx, rax
-        inc rax
-        mov byte [rax], 1
-        mov byte [rcx], 0
-        mov qword [r8], rax
-        add r9, 8
-        jmp move_snake_loop
+        cmp [direction], 3
+        jz move_head_right
+        cmp [direction], 1
+        jz move_head_left
+        cmp [direction], 2
+        jz move_head_up
+        cmp [direction], 4
+        jz move_head_down
 
         move_snake_loop:
             cmp r9, r10
@@ -429,6 +428,29 @@ section .text
         
         end:
             ret
+        
+        move_head_right:
+            inc rax
+            jmp tidy
+        
+        move_head_left:
+            dec rax
+            jmp tidy
+        
+        move_head_up:
+            sub rax, 16
+            jmp tidy
+        
+        move_head_down:
+            add rax, 16
+            jmp tidy
+        
+        tidy:
+            mov byte [rax], 1
+            mov byte [rcx], 0
+            mov qword [r8], rax
+            add r9, 8
+            jmp move_snake_loop
     
     ; procedure - increases snake length by 1
     grow_snake:
