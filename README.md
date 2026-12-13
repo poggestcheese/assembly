@@ -1,2 +1,73 @@
-# assembly
-assembly
+# Snake in Assembly
+> A simple game of Snake been built with NASM (Netwide Assembler) for x86-64 architecture on Windows.
+Welcome! As it says on the title, this program is a game of Snake which has been built in Assembly, specifically NASM for x64 architecture systems on Windows, controlled by keyboard arrow key inputs. It runs wholly inside the console and relies on Win64 API calls, meaning there are no external C/C++ modules used.
+
+## Getting Started
+Please see below for steps on how to start running this program.
+
+### Minimum Hardware Requirements
+- CPU must be 3rd-gen Intel CPU/AMD Zen 1 architecture or newer
+- Must be running Windows 10 or newer (it probably work on older windows too, idk havent tested before)
+
+### Prerequisites
+- If running the .exe file directly, there are no prerequisites.
+- If building from source, you will need to have both `nasm` and `MinGW-w64-GCC` installed.
+
+If you are choosing to build from source, I recommend using `msys2`, the link to install is [here](https://www.msys2.org).
+
+Once you have installed `msys2`, open the Windows Search Bar, type in `msys2 ucrt64`, and open the program. The UCRT64 environment should launch.
+![An image of the MSYS2-UCRT64 environment.](./msys2-environment.png)
+
+Type in the following commands to install the latest versions of `nasm` and `MinGW-w64-GCC`.
+```console
+$ pacman -Syu
+$ pacman -S mingw-w64-ucrt-x86_64-gcc
+$ pacman -S nasm
+```
+
+Verify that they have installed correctly using the following commands:
+```console
+$ nasm --version
+NASM version 3.02 compiled on Sep 18 2026
+$ gcc --version
+gcc.exe (Rev7, Built by MSYS2 project) 16.2.0
+Copyright (C) 2026 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+```
+
+### Installation
+Once you have the required packages installed, navigate to the project folder on the command line and run the following commands:
+```console
+$ nasm -f win64 snake.asm -o snake.obj
+$ gcc snake.obj -o snake.exe
+```
+A `snake.exe` file should appear in your project folder.
+
+### Usage
+Run the program normally by double clicking the `snake.exe` executable or running the following command:
+```console
+$ ./snake.exe
+```
+
+If you would like a different-sized board to play on, edit line 27 of `snake.asm`:
+```nasm
+board_size equ [ROW_SIZE]
+```
+Recompile as normal.
+
+[insert image of gameplay]
+
+## Features
+The aim of this project was to emulate the classic Snake game inside the console, including:
+- representation of the snake with `#`, apples with `@`, and empty space as `.`.
+- controls using the arrow keys
+- parallel control inputs are ignored by the program (you cannot go left whilst the snake is moving right)
+- wall collision detection
+- snake collision detection
+- apples make the snake grow longer
+- the board being vertically and horizontally centred in the console
+
+## Shortcomings
+Some parts of the program may be a little unpolished, including:
+- The program crashes if the snake grows larger than the board
