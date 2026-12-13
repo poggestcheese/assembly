@@ -97,11 +97,14 @@ section .text
         call print
 
         mov byte [direction], 3
-        mov qword [snake_pointers_end_pointer], 8
+        mov qword [snake_pointers_end_pointer], 16
 
         mov byte [canvas + 136], 1
         lea rcx, [canvas + 136]
         mov qword [snake_pointers], rcx
+        mov byte [canvas + 137], 1
+        lea rcx, [canvas + 137]
+        mov qword [snake_pointers + 8], rcx
 
         add rsp, 40
         ret
