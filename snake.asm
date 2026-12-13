@@ -28,7 +28,7 @@ section .data
     board_size equ 32
     game_over db "Game Over: Press a key to exit", 0
     unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
-    score_title db "Score: "
+    score_title db "Score: ", 0
 
 section .bss
     charsWritten resd 1
@@ -90,11 +90,18 @@ section .text
             mov rcx, 1500
             call Sleep
             mov rcx, 30
-            mov rdx, 1
+            mov rdx, 2
             call find_console_midpoint
             mov rcx, rax
             call move_console_cursor
             lea rcx, [game_over]
+            call print
+            ; increment x of coord and move cursor
+            mov rcx, [score]
+            call convert_number_to_ascii
+            lea rcx, [score_title]
+            call print
+            lea rcx, [ascii_number]
             call print
             mov rcx, 1
             call input
@@ -301,8 +308,19 @@ section .text
     ; function - converts a number to ascii and saves it to memory (var ascii_number)
     ; rcx = number
     convert_number_to_ascii:
-        mov rax, rcx
-        mov byte [ascii_number], al
+        ; move rcx to rax
+        ; divide rax by 10
+        ; store its quotient in rax
+        ; store its remainder in rdx
+        ; add 48 to rdx to find the ascii for that digit
+        ; storing the memory location of the start of the buffer to rbx
+        ; find the value of a variable storing the nextFree pointer on the list (this the memory address offset), store to rcx
+        ; add to rbx rcx (memory address of next free memory location on the buffer)
+        ; store at the memory location stored in rbx the contents of rdx
+        ; check if rax is 0
+        ; if not, repeat for rax
+        ; then reverse the list
+        
         ret
 
     ; procedure - draws the board based on values placed in the canvas buffer
