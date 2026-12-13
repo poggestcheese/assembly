@@ -428,6 +428,8 @@ section .text
         ; do some maths uhh
         ; call end_game procedure
 
+        push rbx
+
         ; process head first
         mov r9, 0
         ; current index of snake_pointers (offset)
@@ -447,6 +449,8 @@ section .text
         jz move_head_up
         cmp [direction], 4
         jz move_head_down
+
+        mov rbx, 0
 
         move_snake_loop:
             cmp r9, r10
@@ -474,6 +478,10 @@ section .text
             jmp move_snake_loop
         
         end_move_snake:
+            cmp rbx, 1
+            jz call_add_apple
+            
+            pop rbx
             ret
         
         move_head_right:
@@ -498,7 +506,14 @@ section .text
             jmp update_positions
         
         hit_apple:
+            inc byte [score]
             call add_apple
+            jmp update_positions
+        
+        call_add_apple:
+            call add_apple
+            mov rbx, 0
+            jmp end_move_snake
         
         update_positions:
             mov byte [rax], 1
