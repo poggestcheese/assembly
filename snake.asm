@@ -496,7 +496,7 @@ section .text
         
         end_move_snake:
             cmp rbx, 1
-            jz call_add_apple
+            jz call_apple_stuff
 
             pop rbx
             add rsp, 88
@@ -624,8 +624,9 @@ section .text
             pop r15
             jmp end_move_snake
         
-        call_add_apple:
+        call_apple_stuff:
             call add_apple
+            call grow_snake
             mov rbx, 0
             jmp end_move_snake
         
@@ -656,6 +657,7 @@ section .text
         add rsp, 40
         ret
 
+    ; procedure - adds an apple to a random place not occupied by a snake
     add_apple:
         ; add to random place
 
