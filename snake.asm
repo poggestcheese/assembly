@@ -664,7 +664,9 @@ section .text
             jmp end_move_snake
         
         call_apple_stuff:
+            push rcx
             call add_apple
+            pop rcx
             call grow_snake
             mov rbx, 0
             jmp end_move_snake
@@ -735,6 +737,13 @@ section .text
         ret
 
     ; procedure - increases snake length by 1
+    ; rcx = old position of tail of snake
     grow_snake:
-        ; somehow i need to find the square on the canvas immediately adjacent to the tail of the snake, change that from 0 to 1 then we can update these
+        mov byte [rcx], 1
+        mov rdx, [snake_pointers_end_pointer]
+        lea r8, [snake_pointers]
+        add rdx, r8
+        mov qword [rdx], rcx
+        inc [snake_pointers_end_pointer]
+        ; add to the snake pointers array a new snake position
         ret
