@@ -25,7 +25,7 @@ section .data
     apple_block db "@", 0
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
-    board_size equ 32
+    board_size equ 20
     game_over db "Game Over: Press a key to exit.", 0
     unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
     score_title db " Score: ", 0
@@ -225,8 +225,8 @@ section .text
         input_end:
             cmp rbx, 1
             jz input_continue
-            pop rbx
             add rsp, 48
+            pop rbx
             ret
 
     ; procedure - converts keyboard input into a direction value or keyboard input string (do nothing if the snake is moving in opp direction, only allow perp. movement)
@@ -326,8 +326,7 @@ section .text
             dec rdx
         
         end_reverse:
-            ret
-        
+            ret   
 
     ; function - converts a number to ascii and saves it to memory (var ascii_number)
     ; rcx = number
@@ -367,13 +366,13 @@ section .text
         
         ; reverse the buffer
         lea rcx, [ascii_list]
-        mov rdx, [ascii_list_end_pointer]
+        movzx rdx, byte [ascii_list_end_pointer]
         call reverse
         movzx rcx, byte [ascii_list_end_pointer]
         lea rbx, [ascii_list]
         mov byte [rbx + rcx], 0
-        pop rbx
         add rsp, 32
+        pop rbx
         ret
 
     ; procedure - draws the board based on values placed in the canvas buffer
@@ -546,7 +545,7 @@ section .text
         push r13
         push r14
         push r15
-        sub rsp, 88
+        sub rsp, 48
         ; find the position of the first element on snake_pointers
         ; then save its old position to a register (probably rcx)
         ; then update that position in a way suitable to the direction (increment for right, decrement for left, increase by 16 for down, decrease by 16 for up) on snake_pointers
@@ -628,7 +627,7 @@ section .text
             jz call_apple_stuff
 
             pop rbx
-            add rsp, 88
+            add rsp, 48
             ret
         
         move_head_right:
@@ -693,10 +692,10 @@ section .text
 
             mov rax, r14
             mov rcx, r15
-            pop r12
-            pop r13
-            pop r14
             pop r15
+            pop r14
+            pop r13
+            pop r12
             jmp check_other_variables
 
             check_left_wall_collision:
@@ -708,10 +707,10 @@ section .text
                 jz hit_wall
                 mov rax, r14
                 mov rcx, r15
-                pop r12
-                pop r13
-                pop r14
                 pop r15
+                pop r14
+                pop r13
+                pop r12
                 jmp check_other_variables
             
             check_right_wall_collision:
@@ -723,10 +722,10 @@ section .text
                 jz hit_wall
                 mov rax, r14
                 mov rcx, r15
-                pop r12
-                pop r13
-                pop r14
                 pop r15
+                pop r14
+                pop r13
+                pop r12
                 jmp check_other_variables
         
         hit_apple:
@@ -742,16 +741,16 @@ section .text
             mov byte [game_ended], 1
             mov rax, r14
             mov rcx, r15
-            pop r12
-            pop r13
-            pop r14
             pop r15
+            pop r14
+            pop r13
+            pop r12
             jmp end_move_snake
         
         call_apple_stuff:
-            push rcx
+            mov [rsp+32], rcx
             call add_apple
-            pop rcx
+            mov rcx, [rsp+32]
             call grow_snake
             mov rbx, 0
             jmp end_move_snake
