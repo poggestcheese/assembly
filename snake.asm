@@ -259,6 +259,10 @@ section .text
     
     ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
+        push rbx
+        push r12
+        push r13
+        push r14
         lea rbx, [canvas]
         mov r12, 0
         mov r13, 0
@@ -322,6 +326,10 @@ section .text
             jmp loop
         
         draw_end:
+            pop rbx
+            pop r12
+            pop r13
+            pop r14
             ret
     
     ; procedure - clears the console and sets cursor position to the top left
@@ -555,6 +563,8 @@ section .text
             cmp rax, 0
             jz check_right_wall_collision
 
+            jmp check_other_variables
+
             check_left_wall_collision:
                 mov rcx, r14
                 sub rcx, r12
@@ -630,7 +640,6 @@ section .text
         mov rcx, board_size
         mov rdx, 2
         call divide
-        inc rax
         mov rcx, rax
         mul rax, board_size
         add rax, rcx
