@@ -79,7 +79,7 @@ The aim of this project was to emulate the classic Snake game inside the console
 - snake collision detection
 - apples make the snake grow longer
 - the board being vertically and horizontally centred in the console
-- display of score during gameplay and after death
+- display of score after death
 
 ## Shortcomings
 Some parts of the program may be a little unpolished, including:
