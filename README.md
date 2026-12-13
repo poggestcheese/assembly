@@ -77,3 +77,4 @@ The aim of this project was to emulate the classic Snake game inside the console
 ## Shortcomings
 Some parts of the program may be a little unpolished, including:
 - The program crashes if the snake grows larger than the board
+- There is a delay between the "Game Over" screen showing and when the snake dies. If you press a key during that delay, the program will immediately exit after the delay ends.

@@ -25,7 +25,7 @@ section .data
     apple_block db "@", 0
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
-    board_size equ 5
+    board_size equ 32
     game_over db "Game Over: Press a key to exit", 0
     unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
 
@@ -46,7 +46,7 @@ section .bss
     y_mid resq 1
     x_mid resq 1
     score resb 1
-    snake_pointers resq 256
+    snake_pointers resq board_size * board_size
     ; this stores the relative memory locations of every node on the canvas that is a snake according to canvas
     snake_pointers_end_pointer resq 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
@@ -66,7 +66,7 @@ section .text
 
         game_loop:
             call draw_board
-            mov rcx, 1000
+            mov rcx, 64
             call Sleep
             cmp [game_ended], 1
             jz end_game
@@ -296,6 +296,11 @@ section .text
         div r11
         ret
     
+    ; function - converts a number to ascii, saves it to memory and returns memory location
+    ; rcx = number
+    convert_number_to_ascii:
+
+
     ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
         sub rsp, 72
@@ -619,7 +624,7 @@ section .text
                 sub rcx, r12
                 mov rdx, board_size
                 call mod
-                cmp rax, 4
+                cmp rax, board_size - 1
                 jz hit_wall
                 mov rax, r14
                 mov rcx, r15
@@ -634,7 +639,7 @@ section .text
                 sub rcx, r12
                 mov rdx, board_size
                 call mod
-                cmp rax, 4
+                cmp rax, board_size - 1
                 jz hit_wall
                 mov rax, r14
                 mov rcx, r15
@@ -744,6 +749,6 @@ section .text
         lea r8, [snake_pointers]
         add rdx, r8
         mov qword [rdx], rcx
-        inc [snake_pointers_end_pointer]
+        add [snake_pointers_end_pointer], 8
         ; add to the snake pointers array a new snake position
         ret
