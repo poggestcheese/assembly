@@ -42,6 +42,7 @@ section .bss
     coord resd 1
     y_mid resq 1
     x_mid resq 1
+    score resb 1
     snake_pointers resq 256
     ; this stores the relative memory locations of every node on the canvas that is a snake according to canvas
     snake_pointers_end_pointer resq 1
@@ -67,6 +68,7 @@ section .text
     
     ; procedure - fetches console handle and saves to .bss var, clears the console, sets up the board, direction, and snake position, disables showing cursor on console
     initialise:
+        ; add score printing
         sub rsp, 40
 
         mov ecx, -10
@@ -105,6 +107,7 @@ section .text
         add rcx, rax
         mov byte [rcx], 1
         mov qword [snake_pointers], rcx
+        mov byte [score], 0
 
         add rsp, 40
         ret
@@ -435,7 +438,7 @@ section .text
         mov rax, [r11]
         ; position of head of snake
         mov rcx, rax
-        ; moves value of head of snake to rcx
+        ; moves position of head of snake to rcx
         cmp [direction], 3
         jz move_head_right
         cmp [direction], 1
@@ -448,7 +451,7 @@ section .text
         move_snake_loop:
             cmp r9, r10
             ; check if the offset is equal to the length of snake_pointers
-            jz end
+            jz end_move_snake
 
             lea r11, [snake_pointers]
             ; memory location storing the position of head of snake
@@ -459,35 +462,45 @@ section .text
             mov rdx, rax
             ; rdx now has position of current snake block
             mov qword [r8], rcx
-            ; the memory location storing position of current snake block is changed to the
+            ; the memory location storing position of current snake block is changed to the position of the snake block before
             mov byte [rdx], 0
-            ; change the value of current snake
+            ; change the position of the current snake block to empty space
             mov byte [rcx], 1
+            ; change the position of the snake block before to a snake block
             mov rcx, rdx
+            ; update rcx to have position of current snake block (the previous when the loop begins again)
 
             add r9, 8
             jmp move_snake_loop
         
-        end:
+        end_move_snake:
             ret
         
         move_head_right:
             inc rax
-            jmp tidy
+            jmp collision_check
         
         move_head_left:
             dec rax
-            jmp tidy
+            jmp collision_check
         
         move_head_up:
             sub rax, board_size
-            jmp tidy
+            jmp collision_check
         
         move_head_down:
             add rax, board_size
-            jmp tidy
+            jmp collision_check
         
-        tidy:
+        collision_check:
+            cmp [rax], 2
+            jz hit_apple
+            jmp update_positions
+        
+        hit_apple:
+            call add_apple
+        
+        update_positions:
             mov byte [rax], 1
             mov byte [rcx], 0
             mov qword [r8], rax
