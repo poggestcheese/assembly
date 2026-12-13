@@ -506,15 +506,58 @@ section .text
             jmp collision_check
         
         collision_check:
-            cmp [rax], 2
-            jz hit_apple
+            ; add hit wall logic
+            ; check if the proposed new coordinate is out of bounds
+            ; calculate bounds
+            ; top wall = memory location below [canvas]
+            ; bottom wall = memory location above [canvas + board_size * board_size - 1]
+            ; left wall = the original position (rcx) is originally the first element of a row and moves to the last element of a row
+            ; right wall = the original position is originally the last element of a row and moves to the first element of a row
+            ; for 5x5 grid, the offsets are 0, 1, 2, 3, 4
+            ; first element of a row means index mod 5 == 0, last means index mod 5 == 4
+            ; rcx = og position, rax = proposed new position
+
+            push r12
+            push r13
+            push r14
+            push r15
+
+            lea r12, [canvas]
+            mov r13, board_size * board_size
+            dec r13
+            add r13, r12
+            
+            cmp rax, r12
+            jb hit_wall
+
+            cmp rax, r13
+            ja hit_wall
+
+            ; check that rcx mod 5 == 0 and rax mod 5 == 4 for left
+            ; check that rax mod 5 == 0 and rcx mod 5 == 4 for right
+
+            mov r14, rax
+            mov r15, rcx
+
+            ; preserve rdx to another register?
+            mov rdx, board_size
+            call mod
+
+
+            mov rax, r14
+            mov rcx, r15
+
+            pop r12
+            pop r13
+            pop r14
+            pop r15
+
+            cmp [rax], 0
+            jz update_positions
             cmp [rax], 1
             jz hit_snake
-            ; add hit wall logic (the left and right walls)
-            cmp [rax], 0
-            jnz hit_wall
-            ; top and bottom wall
-            jmp update_positions
+            cmp [rax], 2
+            jz hit_apple
         
         hit_apple:
             inc byte [score]
@@ -527,6 +570,10 @@ section .text
         
         hit_wall:
             mov byte [game_ended], 1
+            pop r12
+            pop r13
+            pop r14
+            pop r15
             jmp end_move_snake
         
         call_add_apple:
