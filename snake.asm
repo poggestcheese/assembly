@@ -62,10 +62,6 @@ section .text
         push rbx
         sub rsp, 32
         call initialise
-        mov eax, 1
-        cpuid
-        bt ecx, 30
-        jnc unsupported
 
         game_loop:
             call draw_board
@@ -121,6 +117,11 @@ section .text
         mov ecx, -11
         call GetStdHandle
         mov [output_handle], rax
+
+        mov eax, 1
+        cpuid
+        bt ecx, 30
+        jnc unsupported
 
         mov rcx, [input_handle]
         mov rdx, 0x0001
@@ -809,12 +810,12 @@ section .text
         ; if that position in canvas currently has a . then change that to @
         ; else generate it again
         mov rcx, 0
-        mov rdx, board_size * board_size
+        mov edx, board_size * board_size
         mov eax, [score]
         inc eax
-        cmp eax, rdx
+        cmp eax, edx
         jz end_game
-        dec rdx
+        dec edx
         call randint
         lea rcx, [canvas]
         add rax, rcx
