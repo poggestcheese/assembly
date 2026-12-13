@@ -1,5 +1,6 @@
 # Snake in Assembly
 > A simple game of Snake been built with NASM (Netwide Assembler) for x86-64 architecture on Windows.
+
 Welcome! As it says on the title, this program is a game of Snake which has been built in Assembly, specifically NASM for x64 architecture systems on Windows, controlled by keyboard arrow key inputs. It runs wholly inside the console and relies on Win64 API calls, meaning there are no external C/C++ modules used.
 
 ## Getting Started
@@ -16,13 +17,14 @@ Please see below for steps on how to start running this program.
 If you are choosing to build from source, I recommend using `msys2`, the link to install is [here](https://www.msys2.org).
 
 Once you have installed `msys2`, open the Windows Search Bar, type in `msys2 ucrt64`, and open the program. The UCRT64 environment should launch.
+
 ![An image of the MSYS2-UCRT64 environment.](./msys2-environment.png)
 
 Type in the following commands to install the latest versions of `nasm` and `MinGW-w64-GCC`.
-```console
-$ pacman -Syu
-$ pacman -S mingw-w64-ucrt-x86_64-gcc
-$ pacman -S nasm
+```bash
+pacman -Syu
+pacman -S mingw-w64-ucrt-x86_64-gcc
+pacman -S nasm
 ```
 
 Verify that they have installed correctly using the following commands:
@@ -38,16 +40,16 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 ### Installation
 Once you have the required packages installed, navigate to the project folder on the command line and run the following commands:
-```console
-$ nasm -f win64 snake.asm -o snake.obj
-$ gcc snake.obj -o snake.exe
+```bash
+nasm -f win64 snake.asm -o snake.obj
+gcc snake.obj -o snake.exe
 ```
 A `snake.exe` file should appear in your project folder.
 
 ### Usage
 Run the program normally by double clicking the `snake.exe` executable or running the following command:
-```console
-$ ./snake.exe
+```bash
+./snake.exe
 ```
 
 If you would like a different-sized board to play on, edit line 27 of `snake.asm`:
@@ -60,7 +62,7 @@ Recompile as normal.
 
 ## Features
 The aim of this project was to emulate the classic Snake game inside the console, including:
-- representation of the snake with `#`, apples with `@`, and empty space as `.`.
+- representation of the snake with `#`, apples with `@`, and empty space as `.`
 - controls using the arrow keys
 - parallel control inputs are ignored by the program (you cannot go left whilst the snake is moving right)
 - wall collision detection
