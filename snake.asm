@@ -28,6 +28,7 @@ section .data
     board_size equ 32
     game_over db "Game Over: Press a key to exit", 0
     unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
+    score_title db "Score: "
 
 section .bss
     charsWritten resd 1
@@ -51,6 +52,7 @@ section .bss
     snake_pointers_end_pointer resq 1
     ; this stores the relative memory location of the end of the snake according to snake_pointers
     game_ended resb 1
+    ascii_number resb board_size * board_size
 
 section .text
     global main
@@ -296,10 +298,12 @@ section .text
         div r11
         ret
     
-    ; function - converts a number to ascii, saves it to memory and returns memory location
+    ; function - converts a number to ascii and saves it to memory (var ascii_number)
     ; rcx = number
     convert_number_to_ascii:
-
+        mov rax, rcx
+        mov byte [ascii_number], al
+        ret
 
     ; procedure - draws the board based on values placed in the canvas buffer
     draw_board:
@@ -731,6 +735,10 @@ section .text
         ; else generate it again
         mov rcx, 0
         mov rdx, board_size * board_size
+        mov rax, [score]
+        inc rax
+        cmp rax, rdx
+        jz end_game
         dec rdx
         call randint
         lea rcx, [canvas]

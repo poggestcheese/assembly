@@ -60,6 +60,12 @@ If you would like a different-sized board to play on, edit line 27 of `snake.asm
 ```nasm
 board_size equ [ROW_SIZE]
 ```
+
+Similarly for speed of snake, edit line 69 of `snake.asm` (the higher the time delay, the slower the snake):
+```nasm
+mov rcx, [TIME_DELAY_BETWEEN_BOARD_RENDERS_IN_MILLISECONDS]
+```
+
 Recompile as normal.
 
 [insert image of gameplay]
@@ -73,8 +79,9 @@ The aim of this project was to emulate the classic Snake game inside the console
 - snake collision detection
 - apples make the snake grow longer
 - the board being vertically and horizontally centred in the console
+- display of score during gameplay and after death
 
 ## Shortcomings
 Some parts of the program may be a little unpolished, including:
-- The program crashes if the snake grows larger than the board
 - There is a delay between the "Game Over" screen showing and when the snake dies. If you press a key during that delay, the program will immediately exit after the delay ends.
+- It's really hard to do a full 180 within two rows/columns, although that might be a skill issue on my part
