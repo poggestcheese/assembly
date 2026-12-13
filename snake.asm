@@ -26,9 +26,9 @@ section .data
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
     board_size equ 32
-    game_over db "Game Over: Press a key to exit", 0
+    game_over db "Game Over: Press a key to exit.", 0
     unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
-    score_title db "Score: ", 0
+    score_title db " Score: ", 0
 
 section .bss
     charsWritten resd 1
@@ -46,7 +46,7 @@ section .bss
     coord resd 1
     y_mid resq 1
     x_mid resq 1
-    score resb 1
+    score resd 1
     snake_pointers resq board_size * board_size
     ; this stores the relative memory locations of every node on the canvas that is a snake according to canvas
     snake_pointers_end_pointer resq 1
@@ -98,7 +98,7 @@ section .text
             lea rcx, [game_over]
             call print
             ; increment x of coord and move cursor
-            mov rcx, [score]
+            mov ecx, [score]
             call convert_number_to_ascii
             lea rcx, [score_title]
             call print
@@ -343,7 +343,7 @@ section .text
         ; check if rax is 0
         ; if not, repeat for rax
         ; then reverse the list
-        sub rsp, 40
+        sub rsp, 32
         push rbx
         mov r8, 10
         mov rax, rcx
@@ -352,15 +352,15 @@ section .text
         mov byte [ascii_list + 2], 0
         mov byte [ascii_list + 3], 0
         mov byte [ascii_list_end_pointer], 0
-        xor rdx, rdx
         conversion_loop:
             lea rbx, [ascii_list]
+            xor edx, edx
             div r8
-            add rdx, 48
-            mov rcx, [ascii_list_end_pointer]
+            add dl, 48
+            movzx rcx, byte [ascii_list_end_pointer]
             add rbx, rcx
-            mov byte [rbx], rdx
-            inc [ascii_list_end_pointer]
+            mov [rbx], dl
+            inc byte [ascii_list_end_pointer]
             cmp rax, 0
             jnz conversion_loop
         
@@ -368,8 +368,11 @@ section .text
         lea rcx, [ascii_list]
         mov rdx, [ascii_list_end_pointer]
         call reverse
+        movzx rcx, byte [ascii_list_end_pointer]
+        lea rbx, [ascii_list]
+        mov byte [rbx + rcx], 0
         pop rbx
-        add rsp, 40
+        add rsp, 32
         ret
 
     ; procedure - draws the board based on values placed in the canvas buffer
@@ -721,7 +724,7 @@ section .text
                 jmp check_other_variables
         
         hit_apple:
-            inc byte [score]
+            inc dword [score]
             mov rbx, 1
             jmp update_positions
         
