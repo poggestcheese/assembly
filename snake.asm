@@ -441,6 +441,7 @@ section .text
         ; make sure it never exceeds length of snake_pointers
         lea r11, [snake_pointers]
         ; memory location storing the position of head of snake
+        lea r8, [r11]
         mov rax, [r11]
         ; position of head of snake
         mov rcx, rax
@@ -507,6 +508,12 @@ section .text
         collision_check:
             cmp [rax], 2
             jz hit_apple
+            cmp [rax], 1
+            jz hit_snake
+            ; add hit wall logic (the left and right walls)
+            cmp [rax], 0
+            jnz hit_wall
+            ; top and bottom wall
             jmp update_positions
         
         hit_apple:
