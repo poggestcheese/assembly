@@ -68,7 +68,7 @@ mov rcx, [TIME_DELAY_BETWEEN_BOARD_RENDERS_IN_MILLISECONDS]
 
 Recompile as normal.
 
-[insert image of gameplay]
+![An image of the snake gameplay in the console.](./gameplay.png)
 
 ## Features
 The aim of this project was to emulate the classic Snake game inside the console, including:

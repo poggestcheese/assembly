@@ -29,6 +29,7 @@ section .data
     game_over db "Game Over: Press a key to exit.", 0
     unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
     score_title db " Score: ", 0
+    space db " ", 0
 
 section .bss
     charsWritten resd 1
@@ -75,8 +76,8 @@ section .text
             jmp game_loop
         
         unsupported:
-            pop rbx
-            mov rcx, [unsupported_message]
+            add rsp, 40
+            lea rcx, [unsupported_message]
             call print
             mov rcx, 1
             call input
@@ -99,6 +100,8 @@ section .text
             lea rcx, [score_title]
             call print
             lea rcx, [ascii_list]
+            call print
+            lea rcx, [space]
             call print
             mov rcx, 1
             call input
@@ -734,6 +737,14 @@ section .text
             jmp update_positions
         
         hit_snake:
+            ; check if rax points to the tail of the snake
+            ; to do this check if incrementing rax makes it equal to the end pointer
+            inc rax
+            cmp rax, qword [snake_pointers_end_pointer]
+            jnz hit_snake_end
+            jmp update_positions
+        
+        hit_snake_end:
             mov byte [game_ended], 1
             jmp end_move_snake
         
@@ -808,6 +819,7 @@ section .text
         ; generate a random integer between 0 to length - 1
         ; if that position in canvas currently has a . then change that to @
         ; else generate it again
+        sub rsp, 40
         mov rcx, 0
         mov edx, board_size * board_size
         mov eax, [score]
@@ -821,6 +833,7 @@ section .text
         cmp byte [rax], 0
         jnz add_apple
         mov byte [rax], 2
+        add rsp, 40
         ret
 
     ; procedure - increases snake length by 1
