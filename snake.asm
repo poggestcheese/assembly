@@ -26,7 +26,8 @@ section .data
     new_line_char db 13, 10, 0
     console_cursor_info dq 0x0000000000000064
     board_size equ 5
-    game_over db "Game Over: Press a key to exit", 13, 10
+    game_over db "Game Over: Press a key to exit", 0
+    unsupported_message db "Your CPU is unsupported. Press a key to exit", 0
 
 section .bss
     charsWritten resd 1
@@ -56,6 +57,11 @@ section .text
 
     main:
         sub rsp, 40
+        push rbx
+        mov eax, 1
+        cpuid
+        bt ecx, 30
+        jnc unsupported
         call initialise
 
         game_loop:
@@ -68,6 +74,15 @@ section .text
             call input
             call move_snake
             jmp game_loop
+        
+        unsupported:
+            pop rbx
+            mov rcx, [unsupported_message]
+            call print
+            mov rcx, 1
+            call input
+            mov ecx, 0
+            call ExitProcess
         
         end_game:
             mov rcx, 1500
@@ -679,9 +694,18 @@ section .text
         add rsp, 40
         ret
 
+    ; function - returns a random integer between certain bounds (inclusive)
+    ; rcx = lower bound
+    ; rdx = upper bound
+    randint:
+        rdrand rax
+
     ; procedure - adds an apple to a random place not occupied by a snake
     add_apple:
-        ; add to random place
+        ; generate a random integer between 0 to length - 1
+        ; if that position in canvas currently has a . then change that to @
+        ; else generate it again
+
 
     ; procedure - increases snake length by 1
     grow_snake:
