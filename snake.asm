@@ -629,8 +629,18 @@ section .text
             cmp rbx, 1
             jz call_apple_stuff
 
-            pop rbx
+            cmp rbx, 2
+            jne move_snake_return
+            mov rax, [rsp+40]
+            mov byte [rax], 1
+        
+        move_snake_return:
             add rsp, 48
+            pop r15
+            pop r14
+            pop r13
+            pop r12
+            pop rbx
             ret
         
         move_head_right:
@@ -695,10 +705,6 @@ section .text
 
             mov rax, r14
             mov rcx, r15
-            pop r15
-            pop r14
-            pop r13
-            pop r12
             jmp check_other_variables
 
             check_left_wall_collision:
@@ -710,10 +716,6 @@ section .text
                 jz hit_wall
                 mov rax, r14
                 mov rcx, r15
-                pop r15
-                pop r14
-                pop r13
-                pop r12
                 jmp check_other_variables
             
             check_right_wall_collision:
@@ -725,10 +727,6 @@ section .text
                 jz hit_wall
                 mov rax, r14
                 mov rcx, r15
-                pop r15
-                pop r14
-                pop r13
-                pop r12
                 jmp check_other_variables
         
         hit_apple:
@@ -737,14 +735,6 @@ section .text
             jmp update_positions
         
         hit_snake:
-            ; check if rax points to the tail of the snake
-            ; to do this check if incrementing rax makes it equal to the end pointer
-            inc rax
-            cmp rax, qword [snake_pointers_end_pointer]
-            jnz hit_snake_end
-            jmp update_positions
-        
-        hit_snake_end:
             mov byte [game_ended], 1
             jmp end_move_snake
         
@@ -752,10 +742,6 @@ section .text
             mov byte [game_ended], 1
             mov rax, r14
             mov rcx, r15
-            pop r15
-            pop r14
-            pop r13
-            pop r12
             jmp end_move_snake
         
         call_apple_stuff:
